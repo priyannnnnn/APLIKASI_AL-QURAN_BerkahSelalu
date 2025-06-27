@@ -1,198 +1,452 @@
-import React, { useState } from "react";
-import { StyleSheet, TouchableOpacity, View, Button } from "react-native";
-import { Text } from "react-native";
-import { TextInput } from "react-native";
-import auth from '@react-native-firebase/auth';import { Image } from "react-native";
-import { loginUser, getIdToken } from './firebaseAuth'
+"use client"
 
-function Login({navigation}){
-  const [data, setdata] = useState({
-    name : {value:'', error:''}
-  })
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+import { useState } from "react"
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Dimensions,
+} from "react-native"
+import auth from "@react-native-firebase/auth"
+import database from "@react-native-firebase/database"
+import Icon from "react-native-vector-icons/MaterialIcons"
+
+const { width, height } = Dimensions.get("window")
+
+const Login = ({ navigation }) => {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [emailError, setEmailError] = useState("")
+  const [passwordError, setPasswordError] = useState("")
+
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  const validateForm = () => {
+    let isValid = true
+    setEmailError("")
+    setPasswordError("")
+
+    if (!email.trim()) {
+      setEmailError("Email is required")
+      isValid = false
+    } else if (!validateEmail(email)) {
+      setEmailError("Please enter a valid email address")
+      isValid = false
+    }
+
+    if (!password) {
+      setPasswordError("Password is required")
+      isValid = false
+    } else if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters")
+      isValid = false
+    }
+
+    return isValid
+  }
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
-      return;
+    if (!validateForm()) {
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
+
     try {
-      // Log the user in
-      await loginUser(email, password);
-      navigation.navigate('Main')
-      
-      // Fetch the user's ID token
-      const token = await getIdToken();
+      // Sign in with Firebase Auth
+      const userCredential = await auth().signInWithEmailAndPassword(email.toLowerCase().trim(), password)
 
-      // Handle the token (e.g., send to backend)
-      console.log('Token received:', token);
-      Alert.alert('Success', 'Logged in successfully!');
+      // Update last login time
+      const userId = userCredential.user.uid
+      await database().ref(`/users/${userId}`).update({
+        lastLogin: new Date().toISOString(),
+      })
+
+      Alert.alert("Welcome Back!", "You have successfully logged in.", [
+        {
+          text: "Continue",
+          onPress: () => navigation.navigate("Main"),
+        },
+      ])
     } catch (error) {
-      Alert.alert('Login Failed', error.message);
+      let errorMessage = "Login failed. Please try again."
+
+      switch (error.code) {
+        case "auth/user-not-found":
+          errorMessage = "No account found with this email address. Please check your email or create a new account."
+          break
+        case "auth/wrong-password":
+          errorMessage = "Incorrect password. Please try again."
+          break
+        case "auth/invalid-email":
+          errorMessage = "Please enter a valid email address."
+          break
+        case "auth/user-disabled":
+          errorMessage = "This account has been disabled. Please contact support."
+          break
+        case "auth/too-many-requests":
+          errorMessage = "Too many failed login attempts. Please try again later."
+          break
+        case "auth/network-request-failed":
+          errorMessage = "Network error. Please check your internet connection."
+          break
+        default:
+          errorMessage = error.message
+      }
+
+      Alert.alert("Login Error", errorMessage)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
-    return(
-      <View style={styles.container}>
-      <Text style={styles.title}>Log In</Text>
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      Alert.alert("Email Required", "Please enter your email address first, then tap 'Forgot Password' again.")
+      return
+    }
 
-      {/* Email Input */}
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-      </View>
+    if (!validateEmail(email)) {
+      Alert.alert("Invalid Email", "Please enter a valid email address.")
+      return
+    }
 
-      {/* Password Input */}
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-      </View>
+    try {
+      await auth().sendPasswordResetEmail(email.toLowerCase().trim())
+      Alert.alert(
+        "Password Reset Email Sent",
+        "We've sent a password reset link to your email address. Please check your inbox and follow the instructions.",
+      )
+    } catch (error) {
+      let errorMessage = "Failed to send password reset email."
 
-      {/* Submit Button */}
-      {/* <TouchableOpacity style={styles.submitButton} onPress={handleLogin}>
-        <Text style={styles.submitButtonText}>Lanjut</Text>
-      </TouchableOpacity> */}
-      <Button title={loading ? 'Logging in...' : 'Login'} onPress={handleLogin} disabled={loading} />
+      if (error.code === "auth/user-not-found") {
+        errorMessage = "No account found with this email address."
+      }
 
-      {/* Divider */}
-      <View style={styles.dividerContainer}>
-        <View style={styles.line} />
-        <Text style={styles.dividerText}>or</Text>
-        <View style={styles.line} />
-      </View>
+      Alert.alert("Error", errorMessage)
+    }
+  }
 
-      {/* Google Login Button */}
-      <TouchableOpacity style={styles.googleButton}>
-        <Image
-          source={require('./image/Google.png')}
-          style={styles.googleIcon}
-        />
-        <Text style={styles.googleButtonText}>Continues with Google</Text>
-      </TouchableOpacity>
+  return (
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={24} color="#DC2626" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Sign In</Text>
+          <View style={styles.placeholder} />
+        </View>
 
-      <View style={styles.signupTextContainer}>
-        <Text style={styles.signupText}>haven't account? </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.signupLink}>register.</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-    )
+        {/* Welcome Section */}
+        <View style={styles.welcomeContainer}>
+          <View style={styles.logoContainer}>
+            <Icon name="visibility" size={60} color="#DC2626" />
+          </View>
+          <Text style={styles.welcomeTitle}>Welcome Back!</Text>
+          <Text style={styles.welcomeSubtitle}>Sign in to continue your LLRL therapy journey</Text>
+        </View>
+
+        {/* Form Container */}
+        <View style={styles.formContainer}>
+          {/* Email Input */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Email Address</Text>
+            <View style={[styles.inputWrapper, emailError && styles.inputError]}>
+              <Icon name="email" size={20} color="#9CA3AF" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email address"
+                placeholderTextColor="#9CA3AF"
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text)
+                  if (emailError) setEmailError("")
+                }}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                returnKeyType="next"
+                editable={!loading}
+              />
+            </View>
+            {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+          </View>
+
+          {/* Password Input */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Password</Text>
+            <View style={[styles.inputWrapper, passwordError && styles.inputError]}>
+              <Icon name="lock" size={20} color="#9CA3AF" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your password"
+                placeholderTextColor="#9CA3AF"
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text)
+                  if (passwordError) setPasswordError("")
+                }}
+                secureTextEntry={!showPassword}
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                editable={!loading}
+              />
+              <TouchableOpacity style={styles.eyeIcon} onPress={() => setShowPassword(!showPassword)}>
+                <Icon name={showPassword ? "visibility" : "visibility-off"} size={20} color="#9CA3AF" />
+              </TouchableOpacity>
+            </View>
+            {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
+          </View>
+
+          {/* Forgot Password */}
+          <TouchableOpacity style={styles.forgotPasswordContainer} onPress={handleForgotPassword}>
+            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          </TouchableOpacity>
+
+          {/* Login Button */}
+          <TouchableOpacity
+            style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+            onPress={handleLogin}
+            disabled={loading}
+          >
+            {loading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.loginButtonText}>Signing In...</Text>
+              </View>
+            ) : (
+              <View style={styles.buttonContent}>
+                <Icon name="login" size={20} color="#FFFFFF" />
+                <Text style={styles.loginButtonText}>Sign In</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {/* Register Link */}
+          <View style={styles.registerLinkContainer}>
+            <Text style={styles.registerLinkText}>Don't have an account? </Text>
+            <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+              <Text style={styles.registerLink}>Create Account</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Help Section */}
+        <View style={styles.helpContainer}>
+          <Text style={styles.helpTitle}>Need Help?</Text>
+          <TouchableOpacity style={styles.helpButton}>
+            <Icon name="help-outline" size={16} color="#DC2626" />
+            <Text style={styles.helpButtonText}>Contact Support</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
 }
-export default Login;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 20,
-    justifyContent: 'center',
+    backgroundColor: "#FEF2F2",
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#8B005D',
-    textAlign: 'left',
+  scrollContainer: {
+    flexGrow: 1,
+    paddingBottom: 30,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    paddingBottom: 20,
+    backgroundColor: "#FFFFFF",
+  },
+  backButton: {
+    padding: 8,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#DC2626",
+  },
+  placeholder: {
+    width: 40,
+  },
+  welcomeContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 40,
+    alignItems: "center",
+  },
+  logoContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "#FEE2E2",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 20,
+    shadowColor: "#DC2626",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  welcomeTitle: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#DC2626",
+    marginBottom: 10,
+    textAlign: "center",
+  },
+  welcomeSubtitle: {
+    fontSize: 16,
+    color: "#6B7280",
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  formContainer: {
+    paddingHorizontal: 20,
   },
   inputContainer: {
-    marginBottom: 15,
+    marginBottom: 20,
   },
   label: {
-    fontSize: 14,
-    color: '#000000',
-    marginBottom: 5,
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 8,
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  inputError: {
+    borderColor: "#EF4444",
+  },
+  inputIcon: {
+    marginRight: 12,
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#C4C4C4',
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#000',
-  },
-  submitButton: {
-    backgroundColor: '#FFC0CB',
-    borderRadius: 25,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginTop: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  submitButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  dividerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 20,
-  },
-  line: {
     flex: 1,
-    height: 1,
-    backgroundColor: '#C4C4C4',
+    paddingVertical: 15,
+    fontSize: 16,
+    color: "#374151",
   },
-  dividerText: {
-    marginHorizontal: 10,
+  eyeIcon: {
+    padding: 5,
+  },
+  errorText: {
+    fontSize: 12,
+    color: "#EF4444",
+    marginTop: 5,
+    marginLeft: 5,
+  },
+  forgotPasswordContainer: {
+    alignItems: "flex-end",
+    marginBottom: 25,
+  },
+  forgotPasswordText: {
     fontSize: 14,
-    color: '#C4C4C4',
+    color: "#DC2626",
+    fontWeight: "500",
   },
-  googleButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#C4C4C4',
-    borderRadius: 25,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    justifyContent: 'center',
+  loginButton: {
+    backgroundColor: "#DC2626",
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+    shadowColor: "#DC2626",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
   },
-  googleIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 10,
+  loginButtonDisabled: {
+    backgroundColor: "#9CA3AF",
+    shadowOpacity: 0,
+    elevation: 0,
   },
-  googleButtonText: {
+  buttonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  loadingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  loginButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
+    marginLeft: 8,
+  },
+  registerLinkContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  registerLinkText: {
     fontSize: 14,
-    color: '#000000',
+    color: "#6B7280",
   },
-  signupTextContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  signupText: {
+  registerLink: {
     fontSize: 14,
-    color: '#000000',
+    color: "#DC2626",
+    fontWeight: "600",
   },
-  signupLink: {
-    color: '#FF0000',
-    fontWeight: 'bold',
+  helpContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 30,
+    alignItems: "center",
   },
-});
+  helpTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 10,
+  },
+  helpButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  helpButtonText: {
+    fontSize: 14,
+    color: "#DC2626",
+    marginLeft: 4,
+  },
+})
+
+export default Login

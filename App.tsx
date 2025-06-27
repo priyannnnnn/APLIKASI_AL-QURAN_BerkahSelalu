@@ -1,38 +1,44 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Provider } from 'react-native-paper';
-import Home from './src/Home';
-import Profile from './src/Profile';
-import HomePage from './src/HomePage';
-import DailyTask from './src/DailyTasks';
-import RecordIntake from './src/RecordIntake';
-import homePage2 from './src/HomePage2';
-import homePage3 from './src/HomePage3';
-import HealthyFoodApp from './src/HealthyFoodApp';
-import GetAllData from './src/Data';
-import Login from './src/Login';
-import Register from './src/Register';
-import LandingPage from './src/LandingPage';
-import PregnantWomanData from './src/PregnantWomanData';
-import BabyForm from './src/BabyForm';
-import StuntingRisk from './src/StuntingRisk';
-import DataControl from './src/DataControl';
-import Example from './src/Url';
-import EatVegetables from './src/EatVegetables';
-import EatFruit from './src/EatFruit';
-import StartScreen from './src/StartScreen';
-import Main from './src/Main';
-import ImmunizationForm from './src/Vaksin';
-import DataImunization from './src/DataImunization';
-import UpdateDataControl from './src/UpdateDataControl';
-import Chatbot from './src/Chatbot';
+import { NavigationContainer } from "@react-navigation/native"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs"
+import { Provider } from "react-native-paper"
+
+// Existing components
+import Home from "./src/Home"
+import Login from "./src/Login"
+import Register from "./src/Register"
+
+import StartScreen from "./src/StartScreen"
+import Main from "./src/Main"
+import Chatbot from "./src/Chatbot"
+
+// LLRL Therapy components
+import TherapySession from "./src/TherapySession"
+import TherapyHistory from "./src/TherapyHistory"
+import TherapyScheduler from "./src/TherapyScheduler"
+// import UserProfile from "./src/UserProfile"
+import EducationalModule from "./src/EducationalModule"
+// import TherapySettings from "./src/TherapySettings"
+import MyopiaAssessment from "./src/MyopiaAssessment"
+import TherapySessionFirebase from "./src/TherapySessionFirebase"
+import TherapyScheduleFirebase from "./src/TherapyScheduleFirebase"
+import PrayerMovementDetection from "./src/PrayerMovementDetection"
+import PrayerVoiceRecognition from "./src/PrayerVoiceRecognition"
+import QRScannerScreen from "./src/QRScannerScreen"
+import TajwidDisplayScreen from "./src/TajwidDisplayScreen"
+import ARPrayerDetection from "./src/ARPrayerDetection"
+import ARPrayerSuccess from "./src/ARPrayerSuccess"
+import QRTajwidScanner from "./src/QRTajwidScanner"
+import DailyPrayers from "./src/DailyPrayers"
+import ChallengesBadges from "./src/ChallengesBadges"
+import ProfileProgress from "./src/ProfileProgress"
+import TajwidLearning from "./src/TajwidLearning"
+import FamilyMode from "./src/FamilyMode"
+import PrayerVoiceRecognitionSuccess from "./src/PrayerVoiceRecognitionSuccess"
 
 // Define your stack and tab navigators
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator()
+const Tab = createBottomTabNavigator()
 
 // Main App Component
 export default function App() {
@@ -47,31 +53,37 @@ export default function App() {
         >
           {/* Main screen uses BottomTabs */}
           <Stack.Screen name="Main" component={Main} />
-          <Stack.Screen name='Home' component={Home}/>
-          <Stack.Screen name='Profile' component={Profile}/>
-          <Stack.Screen name='HomePage' component={HomePage}/>
-          <Stack.Screen name='RecordIntake' component={RecordIntake}/>
-          <Stack.Screen name='HomePage2' component={homePage2}/>
-          <Stack.Screen name='HomePage3' component={homePage3}/>
-          <Stack.Screen name='HealthyFoodApp' component={HealthyFoodApp}/>
-          <Stack.Screen name='GetAllData' component={GetAllData}/>
-          <Stack.Screen name='Login' component={Login}/>
-          <Stack.Screen name='Register' component={Register}/>
-          <Stack.Screen name='LandingPage' component={LandingPage}/>
-          <Stack.Screen name='PregnantWomanData' component={PregnantWomanData}/>
-          <Stack.Screen name='BabyForm' component={BabyForm}/>
-          <Stack.Screen name='StuntingRisk' component={StuntingRisk}/>
-          <Stack.Screen name='DataControl' component={DataControl}/>
-          <Stack.Screen name='Example' component={Example}/>
-          <Stack.Screen name='EatVegetables' component={EatVegetables}/>
-          <Stack.Screen name='EatFruit' component={EatFruit}/>
-          <Stack.Screen name='StartScreen' component={StartScreen}/>
-          <Stack.Screen name='ImmunizationForm' component={ImmunizationForm}/>
-          <Stack.Screen name='DataImunization' component={DataImunization}/>
-          <Stack.Screen name='Chatbot' component={Chatbot}/>
-          <Stack.Screen name='UpdateDataControl' component={UpdateDataControl}/>
+
+          {/* Existing screens */}
+          <Stack.Screen name="Home" component={Home} />
+          <Stack.Screen name="Login" component={Login} />
+          <Stack.Screen name="Register" component={Register} />
+          <Stack.Screen name="StartScreen" component={StartScreen} />
+          {/* LLRL Therapy screens */}
+          <Stack.Screen name="TherapySession" component={TherapySessionFirebase} />
+          <Stack.Screen name="TherapyHistory" component={TherapyHistory} />
+          <Stack.Screen name="TherapyScheduler" component={TherapyScheduleFirebase} />
+          {/* <Stack.Screen name="UserProfile" component={UserProfile} /> */}
+          <Stack.Screen name="EducationalModule" component={EducationalModule} />
+          {/* <Stack.Screen name="TherapySettings" component={TherapySettings} /> */}
+          <Stack.Screen name="MyopiaAssessment" component={MyopiaAssessment} />
+          <Stack.Screen name="PrayerMovementDetection" component={PrayerMovementDetection} />
+          <Stack.Screen name="PrayerVoiceRecognition" component={PrayerVoiceRecognition} />
+
+
+          {/* <Stack.Screen name="QRScanner" component={QRScannerScreen} options={{ title: "Scan QR Code" }} />
+          <Stack.Screen name="TajwidDisplay" component={TajwidDisplayScreen} options={{ title: "Panduan Tajwid" }} /> */}
+           <Stack.Screen name="ARPrayerDetection" component={ARPrayerDetection} />
+           <Stack.Screen name="ARPrayerSuccess" component={ARPrayerSuccess} />
+           <Stack.Screen name="QRTajwidScanner" component={QRTajwidScanner} />
+           <Stack.Screen name="DailyPrayers" component={DailyPrayers} />
+           <Stack.Screen name="ChallengesBadges" component={ChallengesBadges} />
+           <Stack.Screen name="ProfileProgress" component={ProfileProgress} />
+           <Stack.Screen name="TajwidLearning" component={TajwidLearning} />
+           <Stack.Screen name="FamilyMode" component={FamilyMode} />
+           <Stack.Screen name="PrayerVoiceRecognitionSuccess" component={PrayerVoiceRecognitionSuccess} />
         </Stack.Navigator>
       </NavigationContainer>
     </Provider>
-  );
+  )
 }

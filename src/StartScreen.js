@@ -1,54 +1,71 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Image, Text } from 'react-native';
 import auth from '@react-native-firebase/auth';
 import Login from './Login';
-import HomePage2 from './HomePage2';
-import HomePage from './HomePage';
-import Home from './Home';
 import Main from './Main';
-import LandingPage from './LandingPage';
-import PregnantWomanData from './PregnantWomanData';
-// import Login from './Login';
 
-function StartScreen({navigation}){
+function StartScreen({ navigation }) {
   const [initializing, setInitializing] = useState(true);
   const [user, setUser] = useState();
 
-  // Handle user state changes
   function onAuthStateChanged(user) {
-    console.log(user)
-    setUser(user); // Set user object
-    if (initializing) setInitializing(false); // Stop loading when state is initialized
+    console.log(user);
+    setUser(user);
+    if (initializing) setInitializing(false);
   }
 
   useEffect(() => {
-    // Subscribe to Firebase auth state
     const subscriber = auth().onAuthStateChanged(onAuthStateChanged);
-    return subscriber; // Unsubscribe on unmount
+    return subscriber;
   }, []);
 
-  // if (initializing) {
-  // return(
-  //   <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-  //       <ActivityIndicator size="large" color="#7E57C2" />
-  //     </View>
-  //   );
-  // }
-  // return user ? <LandingPage/> : <Login/>;
   if (initializing) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#7E57C2" />
+      <View style={styles.loadingContainer}>
+        <Image 
+          source={{ uri: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_2025-06-20_at_02.46.34-removebg-preview-2BbhNKrg1lXqiz2qEuLMtvHeIwmLAV.png' }}
+          style={styles.glassesImage}
+          resizeMode="contain"
+        />
+        <Text style={styles.appTitle}>LLRL Therapy Glasses</Text>
+        <ActivityIndicator size="large" color="#DC2626" />
+        <Text style={styles.loadingText}>Initializing therapy system...</Text>
       </View>
     );
   }
   
   if (user) {
-    navigation.replace('Main'); // Replace StartScreen with LandingPage
+    navigation.replace('Main');
     return null;
   }
   
-  navigation.replace('HomePage2'); // Replace StartScreen with Login
+  navigation.replace('Login');
   return null;
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FEF2F2',
+  },
+  glassesImage: {
+    width: 120,
+    height: 80,
+    marginBottom: 20,
+  },
+  appTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#DC2626',
+    marginBottom: 30,
+  },
+  loadingText: {
+    marginTop: 15,
+    fontSize: 16,
+    color: '#B91C1C',
+  },
+});
+
 export default StartScreen;
