@@ -35,6 +35,7 @@ import ProfileProgress from "./src/ProfileProgress"
 import TajwidLearning from "./src/TajwidLearning"
 import FamilyMode from "./src/FamilyMode"
 import PrayerVoiceRecognitionSuccess from "./src/PrayerVoiceRecognitionSuccess"
+import YellowQuestions from "./src/YellowQuestions"
 
 // Define your stack and tab navigators
 const Stack = createNativeStackNavigator()
@@ -60,20 +61,20 @@ export default function App() {
           <Stack.Screen name="Register" component={Register} />
           <Stack.Screen name="StartScreen" component={StartScreen} />
           {/* LLRL Therapy screens */}
-          <Stack.Screen name="TherapySession" component={TherapySessionFirebase} />
+          {/* <Stack.Screen name="TherapySession" component={TherapySessionFirebase} />
           <Stack.Screen name="TherapyHistory" component={TherapyHistory} />
-          <Stack.Screen name="TherapyScheduler" component={TherapyScheduleFirebase} />
+          <Stack.Screen name="TherapyScheduler" component={TherapyScheduleFirebase} /> */}
           {/* <Stack.Screen name="UserProfile" component={UserProfile} /> */}
-          <Stack.Screen name="EducationalModule" component={EducationalModule} />
+          {/* <Stack.Screen name="EducationalModule" component={EducationalModule} /> */}
           {/* <Stack.Screen name="TherapySettings" component={TherapySettings} /> */}
-          <Stack.Screen name="MyopiaAssessment" component={MyopiaAssessment} />
+          {/* <Stack.Screen name="MyopiaAssessment" component={MyopiaAssessment} />
           <Stack.Screen name="PrayerMovementDetection" component={PrayerMovementDetection} />
-          <Stack.Screen name="PrayerVoiceRecognition" component={PrayerVoiceRecognition} />
+          <Stack.Screen name="PrayerVoiceRecognition" component={PrayerVoiceRecognition} /> */}
 
 
           {/* <Stack.Screen name="QRScanner" component={QRScannerScreen} options={{ title: "Scan QR Code" }} />
           <Stack.Screen name="TajwidDisplay" component={TajwidDisplayScreen} options={{ title: "Panduan Tajwid" }} /> */}
-           <Stack.Screen name="ARPrayerDetection" component={ARPrayerDetection} />
+           {/* <Stack.Screen name="ARPrayerDetection" component={ARPrayerDetection} />
            <Stack.Screen name="ARPrayerSuccess" component={ARPrayerSuccess} />
            <Stack.Screen name="QRTajwidScanner" component={QRTajwidScanner} />
            <Stack.Screen name="DailyPrayers" component={DailyPrayers} />
@@ -81,7 +82,10 @@ export default function App() {
            <Stack.Screen name="ProfileProgress" component={ProfileProgress} />
            <Stack.Screen name="TajwidLearning" component={TajwidLearning} />
            <Stack.Screen name="FamilyMode" component={FamilyMode} />
-           <Stack.Screen name="PrayerVoiceRecognitionSuccess" component={PrayerVoiceRecognitionSuccess} />
+           <Stack.Screen name="PrayerVoiceRecognitionSuccess" component={PrayerVoiceRecognitionSuccess} /> */}
+
+           {/* //hacketon */}
+           <Stack.Screen name="YellowQuestions" component={YellowQuestions}/>
         </Stack.Navigator>
       </NavigationContainer>
     </Provider>

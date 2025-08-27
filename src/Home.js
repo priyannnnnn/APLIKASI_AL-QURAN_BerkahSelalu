@@ -1,257 +1,310 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  Alert,
-} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from "react-native"
+import Icon from "react-native-vector-icons/MaterialIcons"
+
+const { width } = Dimensions.get("window")
 
 export default function Home({ navigation }) {
-  const [todaysSessions, setTodaysSessions] = useState(0);
-  const [nextTherapyTime, setNextTherapyTime] = useState(null);
-  const [canStartTherapy, setCanStartTherapy] = useState(true);
+  const categories = [
+    {
+      title: "Dampak Industri",
+      description: "Pelajari dampak industri pada lingkungan",
+      icon: "factory",
+      progress: 0,
+    },
+    {
+      title: "Merawat Pohon",
+      description: "Belajar cara merawat dan menjaga pohon",
+      icon: "eco",
+      progress: 0,
+    },
+    {
+      title: "Matematika",
+      description: "Latihan matematika dasar yang menyenangkan",
+      icon: "calculate",
+      progress: 0,
+    },
+    {
+      title: "Lingkungan",
+      description: "Pelajari cara menjaga lingkungan sekitar",
+      icon: "park",
+      progress: 0,
+    },
+  ]
 
-  useEffect(() => {
-    checkTodaysSessions();
-    checkNextTherapyTime();
-  }, []);
-
-  const checkTodaysSessions = async () => {
-    try {
-      const today = new Date().toDateString();
-      const sessions = await AsyncStorage.getItem(`therapy_sessions_${today}`);
-      const sessionCount = sessions ? JSON.parse(sessions).length : 0;
-      setTodaysSessions(sessionCount);
-      setCanStartTherapy(sessionCount < 2);
-    } catch (error) {
-      console.error('Error checking sessions:', error);
-    }
-  };
-
-  const checkNextTherapyTime = async () => {
-    try {
-      const lastSession = await AsyncStorage.getItem('last_therapy_session');
-      if (lastSession) {
-        const lastTime = new Date(lastSession);
-        const nextTime = new Date(lastTime.getTime() + 4 * 60 * 60 * 1000); // 4 hours later
-        const now = new Date();
-        
-        if (now < nextTime) {
-          setNextTherapyTime(nextTime);
-          setCanStartTherapy(false);
-        }
-      }
-    } catch (error) {
-      console.error('Error checking next therapy time:', error);
-    }
-  };
-
-  const startTherapy = () => {
-    if (!canStartTherapy) {
-      Alert.alert(
-        'Therapy Restricted',
-        'You must wait 4 hours between therapy sessions or you have reached the daily limit of 2 sessions.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-    navigation.navigate('TherapySession');
-  };
-
-  const formatTime = (date) => {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
+  const renderCircularProgress = (progress) => {
+    return (
+      <View style={styles.circularProgress}>
+        <Text style={styles.circularProgressText}>{progress}%</Text>
+      </View>
+    )
+  }
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.header}>
-        <Image 
-          source={{ uri: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot_2025-06-20_at_02.46.34-removebg-preview-2BbhNKrg1lXqiz2qEuLMtvHeIwmLAV.png' }}
-          style={styles.glassesImage}
-          resizeMode="contain"
-        />
-        <Text style={styles.title}>LLRL Therapy Glasses</Text>
-        <Text style={styles.subtitle}>Low Level Red Light Therapy</Text>
-      </View>
+        <Text style={styles.welcomeText}>Selamat Datang!</Text>
+        <Text style={styles.playerText}>Pemain Ludo Literasi</Text>
 
-      <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Icon name="today" size={30} color="#DC2626" />
-          <Text style={styles.statNumber}>{todaysSessions}/2</Text>
-          <Text style={styles.statLabel}>Today's Sessions</Text>
-        </View>
-        
-        <View style={styles.statCard}>
-          <Icon name="schedule" size={30} color="#DC2626" />
-          <Text style={styles.statNumber}>
-            {nextTherapyTime ? formatTime(nextTherapyTime) : 'Available'}
-          </Text>
-          <Text style={styles.statLabel}>Next Available</Text>
+        <View style={styles.progressContainer}>
+          <View style={styles.arcProgress}>
+            <View style={styles.arcInner}>
+              <Text style={styles.progressNumber}>80/100</Text>
+              <Text style={styles.progressLabel}>KRISTAL</Text>
+            </View>
+          </View>
         </View>
       </View>
 
-      <TouchableOpacity
-        style={[
-          styles.therapyButton,
-          !canStartTherapy && styles.therapyButtonDisabled
-        ]}
-        onPress={startTherapy}
-        disabled={!canStartTherapy}
-      >
-        <Icon 
-          name="play-circle-filled" 
-          size={40} 
-          color={canStartTherapy ? "#FFFFFF" : "#9CA3AF"} 
-        />
-        <Text style={[
-          styles.therapyButtonText,
-          !canStartTherapy && styles.therapyButtonTextDisabled
-        ]}>
-          {canStartTherapy ? 'Start Therapy Session' : 'Therapy Unavailable'}
-        </Text>
-      </TouchableOpacity>
-
-      <View style={styles.quickActions}>
+      <View style={styles.actionCards}>
         <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => navigation.navigate('TherapyScheduler')}
+          style={styles.actionCard}
+          onPress={() => navigation.navigate("Main", { screen: "QRScanner" })}
         >
-          <Icon name="schedule" size={24} color="#DC2626" />
-          <Text style={styles.actionText}>Schedule</Text>
+          <Icon name="qr-code-scanner" size={28} color="#2E7D32" />
+          {/* <Text style={styles.actionCardText}>Scan QR</Text> */}
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.actionCard} onPress={() => navigation.navigate("Main", { screen: "Progress" })}>
+          <Icon name="emoji-events" size={28} color="#2E7D32" />
+          <Text style={styles.actionCardText}>Lihat Badge</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => navigation.navigate('EducationalModule')}
+          style={styles.actionCard}
+          onPress={() => navigation.navigate("Main", { screen: "Leaderboard" })}
         >
-          <Icon name="school" size={24} color="#DC2626" />
-          <Text style={styles.actionText}>Learn</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => navigation.navigate('TherapySettings')}
-        >
-          <Icon name="settings" size={24} color="#DC2626" />
-          <Text style={styles.actionText}>Settings</Text>
+          <Icon name="bar-chart" size={28} color="#2E7D32" />
+          <Text style={styles.actionCardText}>Ranking</Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
-  );
+
+      <View style={styles.categoriesSection}>
+        <Text style={styles.categoriesTitle}>Kategori Pembelajaran</Text>
+
+        {categories.map((category, index) => (
+          <View key={index} style={styles.categoryCard}>
+            <View style={styles.categoryIcon}>
+              <Icon name={category.icon} size={26} color="#2ECC71" />
+            </View>
+            <View style={styles.categoryContent}>
+              <Text style={styles.categoryTitle}>{category.title}</Text>
+              <Text style={styles.categoryDescription}>{category.description}</Text>
+            </View>
+            <View style={styles.categoryProgressContainer}>{renderCircularProgress(category.progress)}</View>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.bottomNavigation}>
+        <TouchableOpacity style={[styles.navItem, styles.activeNavItem]}>
+          <Icon name="home" size={24} color="#2ECC71" />
+          <Text style={[styles.navText, styles.activeNavText]}>Beranda</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate("Main", { screen: "QRScanner" })}>
+          <Icon name="qr-code-scanner" size={24} color="#9E9E9E" />
+          <Text style={styles.navText}>Scan QR</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate("Main", { screen: "Progress" })}>
+          <Icon name="emoji-events" size={24} color="#9E9E9E" />
+          <Text style={styles.navText}>Progress</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate("Main", { screen: "Leaderboard" })}>
+          <Icon name="bar-chart" size={24} color="#9E9E9E" />
+          <Text style={styles.navText}>Ranking</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate("Main", { screen: "Assessment" })}>
+          <Icon name="description" size={24} color="#9E9E9E" />
+          <Text style={styles.navText}>Laporan</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: "#f8f9fa",
   },
   header: {
-    alignItems: 'center',
+    backgroundColor: "#2ECC71",
     paddingTop: 50,
     paddingBottom: 30,
-    backgroundColor: '#FFFFFF',
-    marginBottom: 20,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
   },
-  glassesImage: {
-    width: 100,
-    height: 70,
-    marginBottom: 15,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#DC2626',
+  welcomeText: {
+    color: "white",
+    fontSize: 20,
+    fontWeight: "400",
     marginBottom: 5,
   },
-  subtitle: {
-    fontSize: 14,
-    color: '#B91C1C',
+  playerText: {
+    color: "white",
+    fontSize: 26,
+    fontWeight: "bold",
+    marginBottom: 25,
   },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 30,
-    paddingHorizontal: 20,
+  progressContainer: {
+    alignItems: "center",
   },
-  statCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderRadius: 15,
-    alignItems: 'center',
-    flex: 1,
-    marginHorizontal: 10,
-    shadowColor: '#DC2626',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  arcProgress: {
+    width: 160,
+    height: 80,
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "flex-end",
   },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#DC2626',
+  arcInner: {
+    alignItems: "center",
     marginTop: 10,
   },
-  statLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 5,
+  progressNumber: {
+    color: "white",
+    fontSize: 36,
+    fontWeight: "bold",
   },
-  therapyButton: {
-    backgroundColor: '#DC2626',
-    marginHorizontal: 20,
-    paddingVertical: 20,
-    borderRadius: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 30,
-    shadowColor: '#DC2626',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 5,
-  },
-  therapyButtonDisabled: {
-    backgroundColor: '#F3F4F6',
-  },
-  therapyButtonText: {
-    color: '#FFFFFF',
+  progressLabel: {
+    color: "white",
     fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 10,
+    fontWeight: "600",
+    marginTop: 2,
+    letterSpacing: 1.5,
   },
-  therapyButtonTextDisabled: {
-    color: '#9CA3AF',
-  },
-  quickActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+  actionCards: {
+    flexDirection: "row",
     paddingHorizontal: 20,
-    marginBottom: 30,
+    paddingVertical: 25,
+    gap: 15,
   },
-  actionButton: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderRadius: 15,
-    alignItems: 'center',
+  actionCard: {
     flex: 1,
-    marginHorizontal: 5,
-    shadowColor: '#DC2626',
-    shadowOffset: { width: 0, height: 2 },
+    backgroundColor: "#C8E6C9",
+    borderRadius: 20,
+    padding: 22,
+    alignItems: "center",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+  },
+  actionCardText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#2E7D32",
+    marginTop: 10,
+    textAlign: "center",
+  },
+  categoriesSection: {
+    backgroundColor: "#F1F8E9",
+    margin: 20,
+    marginTop: 0,
+    marginBottom: 100,
+    borderRadius: 25,
+    padding: 25,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+  },
+  categoriesTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#1B5E20",
+    marginBottom: 20,
+  },
+  categoryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 18,
+    paddingHorizontal: 8,
+    marginBottom: 8,
+    backgroundColor: "rgba(255,255,255,0.7)",
+    borderRadius: 15,
+  },
+  categoryIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "rgba(46, 204, 113, 0.15)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 18,
+  },
+  categoryContent: {
+    flex: 1,
+  },
+  categoryTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#1B5E20",
+    marginBottom: 6,
+  },
+  categoryDescription: {
+    fontSize: 14,
+    color: "#424242",
+    lineHeight: 20,
+  },
+  categoryProgressContainer: {
+    alignItems: "center",
+  },
+  circularProgress: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "rgba(46, 204, 113, 0.1)",
+    borderWidth: 3,
+    borderColor: "#C8E6C9",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  circularProgressText: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#2ECC71",
+  },
+  bottomNavigation: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "white",
+    flexDirection: "row",
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#E0E0E0",
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
   },
-  actionText: {
-    color: '#DC2626',
+  navItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  activeNavItem: {
+    backgroundColor: "rgba(46, 204, 113, 0.1)",
+    borderRadius: 12,
+  },
+  navText: {
     fontSize: 12,
-    fontWeight: 'bold',
-    marginTop: 8,
+    color: "#9E9E9E",
+    marginTop: 4,
+    fontWeight: "500",
   },
-});
+  activeNavText: {
+    color: "#2ECC71",
+    fontWeight: "600",
+  },
+})

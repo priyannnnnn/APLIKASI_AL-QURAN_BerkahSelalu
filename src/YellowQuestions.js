@@ -1,0 +1,260 @@
+"use client"
+
+import { useState, useRef } from "react"
+import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, Animated } from "react-native"
+import Icon from "react-native-vector-icons/MaterialIcons"
+
+const yellowQuestions = [
+  {
+    id: 1,
+    question: "Pohon memberi kita apa?",
+    options: ["Air", "Oksigen", "Makanan"],
+    correct: 1,
+  },
+  {
+    id: 2,
+    question: "Kalau pohon ditebang, kita harus?",
+    options: ["Diam saja", "Menanam lagi", "Senang"],
+    correct: 1,
+  },
+  {
+    id: 3,
+    question: "Daun yang gugur berguna untuk?",
+    options: ["Sampah", "Pupuk alami", "Dibakar"],
+    correct: 1,
+  },
+  {
+    id: 4,
+    question: "Cara merawat tanaman yang baik adalah?",
+    options: ["Tidak disiram", "Disiram setiap hari", "Dibiarkan saja"],
+    correct: 1,
+  },
+]
+
+export default function YellowQuestions({ navigation }) {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState(null)
+  const [showResult, setShowResult] = useState(false)
+  const [isCorrect, setIsCorrect] = useState(false)
+  const [score, setScore] = useState(0)
+  const buttonAnimations = useRef([new Animated.Value(1), new Animated.Value(1), new Animated.Value(1)]).current
+
+  const currentQuestion = yellowQuestions[currentQuestionIndex]
+
+  const handleAnswerSelect = (answerIndex) => {
+    setSelectedAnswer(answerIndex)
+    animateButton(answerIndex)
+  }
+
+  const animateButton = (index) => {
+    Animated.sequence([
+      Animated.timing(buttonAnimations[index], {
+        toValue: 0.95,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.timing(buttonAnimations[index], {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+    ]).start()
+  }
+
+  const submitAnswer = () => {
+    const correct = selectedAnswer === currentQuestion.correct
+    setIsCorrect(correct)
+    setShowResult(true)
+
+    if (correct) {
+      setScore((prev) => prev + 10)
+    }
+
+    setTimeout(() => {
+      if (currentQuestionIndex < yellowQuestions.length - 1) {
+        setCurrentQuestionIndex((prev) => prev + 1)
+        setSelectedAnswer(null)
+        setShowResult(false)
+      } else {
+        navigation.goBack()
+      }
+    }, 2000)
+  }
+
+  return (
+    <ImageBackground
+      source={require("./image/yellow.png")}
+      style={styles.background}
+      resizeMode="cover"
+    >
+      <View style={styles.container}>
+        {!showResult ? (
+          <>
+            <View style={styles.questionCard}>
+              <View style={styles.questionHeader}>
+                <Text style={styles.questionEmoji}>🌳</Text>
+                <Text style={styles.questionTopic}>Merawat Pohon</Text>
+                <Text style={styles.questionNumber}>{currentQuestionIndex + 1}/4</Text>
+              </View>
+              <Text style={styles.questionText}>{currentQuestion.question}</Text>
+            </View>
+
+            <View style={styles.answersContainer}>
+              {currentQuestion.options.map((option, index) => (
+                <Animated.View
+                  key={index}
+                  style={[styles.answerButtonContainer, { transform: [{ scale: buttonAnimations[index] }] }]}
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.answerButton,
+                      { backgroundColor: ["#F39C12", "#E67E22", "#D68910"][index] },
+                      selectedAnswer === index && styles.selectedAnswerButton,
+                    ]}
+                    onPress={() => handleAnswerSelect(index)}
+                  >
+                    <Text style={styles.answerText}>{option}</Text>
+                    {selectedAnswer === index && (
+                      <Icon name="check-circle" size={24} color="#fff" style={styles.checkIcon} />
+                    )}
+                  </TouchableOpacity>
+                </Animated.View>
+              ))}
+            </View>
+
+            {selectedAnswer !== null && (
+              <TouchableOpacity style={styles.submitButton} onPress={submitAnswer}>
+                <Text style={styles.submitButtonText}>Submit Answer</Text>
+              </TouchableOpacity>
+            )}
+          </>
+        ) : (
+          <View style={styles.resultCard}>
+            <Icon name={isCorrect ? "check-circle" : "cancel"} size={80} color={isCorrect ? "#4CAF50" : "#F44336"} />
+            <Text style={styles.resultText}>{isCorrect ? "Correct!" : "Wrong Answer"}</Text>
+            <Text style={styles.scoreText}>Score: {score}</Text>
+          </View>
+        )}
+      </View>
+    </ImageBackground>
+  )
+}
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    padding: 20,
+    justifyContent: "center",
+  },
+  questionCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 30,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  questionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  questionEmoji: {
+    fontSize: 32,
+    marginRight: 10,
+  },
+  questionTopic: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#2C3E50",
+    flex: 1,
+  },
+  questionNumber: {
+    fontSize: 16,
+    color: "#7F8C8D",
+    fontWeight: "600",
+  },
+  questionText: {
+    fontSize: 20,
+    color: "#2C3E50",
+    textAlign: "center",
+    lineHeight: 28,
+    fontWeight: "600",
+  },
+  answersContainer: {
+    marginBottom: 20,
+  },
+  answerButtonContainer: {
+    marginBottom: 15,
+  },
+  answerButton: {
+    padding: 18,
+    borderRadius: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  selectedAnswerButton: {
+    borderWidth: 3,
+    borderColor: "#fff",
+  },
+  answerText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+  },
+  checkIcon: {
+    marginLeft: 10,
+  },
+  submitButton: {
+    backgroundColor: "#27AE60",
+    padding: 18,
+    borderRadius: 15,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  submitButtonText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  resultCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: 20,
+    padding: 40,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  resultText: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#2C3E50",
+    marginTop: 20,
+    marginBottom: 10,
+  },
+  scoreText: {
+    fontSize: 18,
+    color: "#7F8C8D",
+    fontWeight: "600",
+  },
+})
