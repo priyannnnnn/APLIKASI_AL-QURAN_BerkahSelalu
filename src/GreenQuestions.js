@@ -83,7 +83,7 @@ export default function GreenQuestions({ navigation }) {
 
   return (
     <ImageBackground
-      source={require("../assets/images/underwater-background.png")}
+      source={require("./image/red.png")}
       style={styles.background}
       resizeMode="cover"
     >

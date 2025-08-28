@@ -36,6 +36,9 @@ import TajwidLearning from "./src/TajwidLearning"
 import FamilyMode from "./src/FamilyMode"
 import PrayerVoiceRecognitionSuccess from "./src/PrayerVoiceRecognitionSuccess"
 import YellowQuestions from "./src/YellowQuestions"
+import RedQuestions from "./src/RedQuestions"
+import BlueQuestions from "./src/BlueQuestions"
+import GreenQuestions from "./src/GreenQuestions"
 
 // Define your stack and tab navigators
 const Stack = createNativeStackNavigator()
@@ -47,7 +50,7 @@ export default function App() {
     <Provider>
       <NavigationContainer>
         <Stack.Navigator
-          initialRouteName="StartScreen"
+          initialRouteName="Login"
           screenOptions={{
             headerShown: false,
           }}
@@ -86,6 +89,9 @@ export default function App() {
 
            {/* //hacketon */}
            <Stack.Screen name="YellowQuestions" component={YellowQuestions}/>
+           <Stack.Screen name="RedQuestions" component={RedQuestions}/>
+           <Stack.Screen name="BlueQuestions" component={BlueQuestions}/>
+           <Stack.Screen name="GreenQuestions" component={GreenQuestions}/>
         </Stack.Navigator>
       </NavigationContainer>
     </Provider>

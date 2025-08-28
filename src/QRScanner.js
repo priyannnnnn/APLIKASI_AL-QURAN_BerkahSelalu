@@ -14,6 +14,7 @@ import {
   ImageBackground,
 } from "react-native"
 import Icon from "react-native-vector-icons/MaterialIcons"
+import { launchCamera } from "react-native-image-picker"
 
 const { width, height } = Dimensions.get("window")
 
@@ -226,37 +227,64 @@ const startCameraSimulation = (setShowCameraSimulation, setCameraTimer, navigati
 
   const countdown = setInterval(() => {
     setCameraTimer((prev) => {
-      navigation.navigate("YellowQuestions")
-      // if (prev <= 1) {
-      //   clearInterval(countdown)
-      //   setShowCameraSimulation(false)
-      //   setTimeout(() => {
-      //     const cardTypes = ["red", "yellow", "blue", "green"]
-      //     const randomCard = cardTypes[Math.floor(Math.random() * cardTypes.length)]
+      if (prev <= 1) {
+        clearInterval(countdown)
+        setShowCameraSimulation(false)
+        setTimeout(() => {
+          const cardTypes = ["red", "yellow", "blue", "green"]
+          const randomCard = cardTypes[Math.floor(Math.random() * cardTypes.length)]
 
-      //     // Navigate to specific color question page
-      //     switch (randomCard) {
-      //       case "red":
-      //         navigation.navigate("RedQuestions")
-      //         break
-      //       case "yellow":
-      //         navigation.navigate("YellowQuestions")
-      //         break
-      //       case "blue":
-      //         navigation.navigate("BlueQuestions")
-      //         break
-      //       case "green":
-      //         navigation.navigate("GreenQuestions")
-      //         break
-      //       default:
-      //         navigation.navigate("GreenQuestions")
-      //     }
-      //   }, 500)
-      //   return 0
-      // }
+          // Navigate to specific color question page
+          switch (randomCard) {
+            case "red":
+              navigation.navigate("RedQuestions")
+              break
+            case "yellow":
+              navigation.navigate("RedQuestions")
+              break
+            case "blue":
+              navigation.navigate("RedQuestions")
+              break
+            case "green":
+              navigation.navigate("RedQuestions")
+              break
+            default:
+              navigation.navigate("RedQuestions")
+          }
+        }, 500)
+        return 0
+      }
       return prev - 1
     })
   }, 1000)
+}
+
+const openCamera = async (setShowCameraSimulation, setCameraTimer, navigation) => {
+  const hasPermission = await requestCameraPermission()
+  if (!hasPermission) return
+
+  const options = {
+    mediaType: "photo",
+    quality: 0.8,
+    includeBase64: false,
+    saveToPhotos: false,
+  }
+
+  launchCamera(options, (response) => {
+    console.log("[v0] Camera response:", response)
+
+    if (response.didCancel) {
+      console.log("[v0] User cancelled camera")
+    } else if (response.errorMessage) {
+      console.log("[v0] Camera error:", response.errorMessage)
+      Alert.alert("Error", "Gagal membuka kamera: " + response.errorMessage)
+      return
+    }
+
+    setTimeout(() => {
+      startCameraSimulation(setShowCameraSimulation, setCameraTimer, navigation)
+    }, 500)
+  })
 }
 
 export default function QRScanner({ navigation }) {
@@ -283,7 +311,7 @@ export default function QRScanner({ navigation }) {
 
         <TouchableOpacity
           style={styles.scanButton}
-          onPress={() => startCameraSimulation(setShowCameraSimulation, setCameraTimer, navigation)}
+          onPress={() => openCamera(setShowCameraSimulation, setCameraTimer, navigation)}
         >
           <Icon name="qr-code-scanner" size={24} color="#fff" style={styles.scanIcon} />
           <Text style={styles.scanButtonText}>Mulai Pindai Kartu</Text>

@@ -3,61 +3,149 @@
 import { useState, useEffect } from "react"
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native"
 import { Card, Avatar, Chip } from "react-native-paper"
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import Icon from "react-native-vector-icons/MaterialIcons"
+import auth from "@react-native-firebase/auth"
+import database from "@react-native-firebase/database"
 
 export default function Leaderboard() {
   const [leaderboardData, setLeaderboardData] = useState([])
   const [currentUserRank, setCurrentUserRank] = useState(null)
   const [refreshing, setRefreshing] = useState(false)
   const [filter, setFilter] = useState("global") // 'global' or 'local'
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadLeaderboardData()
+    const currentUser = auth().currentUser
+    if (currentUser) {
+      setUser(currentUser)
+      loadLeaderboardData(currentUser)
+    } else {
+      const unsubscribe = auth().onAuthStateChanged((user) => {
+        if (user) {
+          setUser(user)
+          loadLeaderboardData(user)
+        }
+      })
+      return unsubscribe
+    }
   }, [])
 
-  const loadLeaderboardData = async () => {
+  const loadLeaderboardData = async (currentUser = user) => {
     try {
-      // In a real app, this would fetch from a backend
-      // For demo purposes, we'll create sample data
-      const sampleData = [
-        { id: 1, name: "Ahmad Rizki", points: 250, badges: 4, avatar: "A" },
-        { id: 2, name: "Siti Nurhaliza", points: 230, badges: 3, avatar: "S" },
-        { id: 3, name: "Budi Santoso", points: 210, badges: 3, avatar: "B" },
-        { id: 4, name: "Dewi Lestari", points: 190, badges: 2, avatar: "D" },
-        { id: 5, name: "Eko Prasetyo", points: 180, badges: 2, avatar: "E" },
-        { id: 6, name: "Fitri Handayani", points: 170, badges: 2, avatar: "F" },
-        { id: 7, name: "Gilang Ramadhan", points: 160, badges: 1, avatar: "G" },
-        { id: 8, name: "Hani Kusuma", points: 150, badges: 1, avatar: "H" },
-        { id: 9, name: "Indra Wijaya", points: 140, badges: 1, avatar: "I" },
-        { id: 10, name: "Joko Widodo", points: 130, badges: 1, avatar: "J" },
-      ]
+      setLoading(true)
+      console.log("[v0] Starting to load leaderboard data...")
+      console.log("[v0] Current user:", currentUser?.uid)
 
-      // Get current user's stats
-      const userStats = await AsyncStorage.getItem("userStats")
-      const currentUserPoints = userStats ? JSON.parse(userStats).totalPoints : 0
+      // Try to access leaderboard node first
+      let leaderboardSnapshot = null
+      let dataSource = "leaderboard"
 
-      // Add current user to the list
-      const currentUser = {
-        id: "current",
-        name: "Kamu",
-        points: currentUserPoints,
-        badges: userStats ? JSON.parse(userStats).badges.length : 0,
-        avatar: "K",
-        isCurrentUser: true,
+      try {
+        console.log("[v0] Attempting to access leaderboard node...")
+        const leaderboardRef = database().ref("leaderboard")
+        const snapshot = await leaderboardRef.once("value")
+        leaderboardSnapshot = snapshot.val()
+        console.log("[v0] Leaderboard data exists:", !!leaderboardSnapshot)
+
+        if (leaderboardSnapshot) {
+          console.log("[v0] Leaderboard keys:", Object.keys(leaderboardSnapshot))
+        }
+      } catch (leaderboardError) {
+        console.log("[v0] Leaderboard node access failed:", leaderboardError.message)
+        console.log("[v0] Leaderboard error code:", leaderboardError.code)
       }
 
-      // Combine and sort by points
-      const allUsers = [...sampleData, currentUser].sort((a, b) => b.points - a.points)
+      // If leaderboard doesn't exist or is empty, try users node
+      if (!leaderboardSnapshot) {
+        console.log("[v0] Trying to access users node...")
+        try {
+          const usersRef = database().ref("users")
+          const snapshot = await usersRef.once("value")
+          leaderboardSnapshot = snapshot.val()
+          dataSource = "users"
+          console.log("[v0] Users data exists:", !!leaderboardSnapshot)
+
+          if (leaderboardSnapshot) {
+            console.log("[v0] Users keys:", Object.keys(leaderboardSnapshot))
+          }
+        } catch (usersError) {
+          console.log("[v0] Users node access failed:", usersError.message)
+          console.log("[v0] Users error code:", usersError.code)
+        }
+      }
+
+      if (!leaderboardSnapshot) {
+        console.log("[v0] No data found in either leaderboard or users node")
+        setLeaderboardData([])
+        setCurrentUserRank(null)
+        setLoading(false)
+        return
+      }
+
+      console.log("[v0] Data source:", dataSource)
+      console.log("[v0] Data keys:", Object.keys(leaderboardSnapshot))
+
+      // Convert Firebase object to array and sort by totalScore
+      const leaderboardArray = Object.keys(leaderboardSnapshot).map((uid) => {
+        const userData = leaderboardSnapshot[uid]
+        console.log(`[v0] Processing user ${uid}:`, {
+          name: userData.name,
+          totalScore: userData.totalScore,
+          redScore: userData.redScore,
+          yellowScore: userData.yellowScore,
+          blueScore: userData.blueScore,
+          greenScore: userData.greenScore,
+        })
+
+        return {
+          id: uid,
+          name: userData.name || userData.displayName || "Unknown User",
+          points: userData.totalScore || 0,
+          badges: calculateBadges(userData),
+          avatar: (userData.name || userData.displayName || "U").charAt(0).toUpperCase(),
+          isCurrentUser: currentUser ? uid === currentUser.uid : false,
+          redScore: userData.redScore || 0,
+          yellowScore: userData.yellowScore || 0,
+          blueScore: userData.blueScore || 0,
+          greenScore: userData.greenScore || 0,
+        }
+      })
+
+      // Sort by total score (highest first)
+      const sortedLeaderboard = leaderboardArray.sort((a, b) => b.points - a.points)
 
       // Find current user's rank
-      const userRank = allUsers.findIndex((user) => user.isCurrentUser) + 1
+      const userRank = currentUser
+        ? sortedLeaderboard.findIndex((userData) => userData.id === currentUser.uid) + 1
+        : null
 
-      setLeaderboardData(allUsers)
-      setCurrentUserRank(userRank)
+      setLeaderboardData(sortedLeaderboard)
+      setCurrentUserRank(userRank > 0 ? userRank : null)
+      setLoading(false)
+
+      console.log("[v0] Leaderboard processed successfully")
+      console.log("[v0] Total users:", sortedLeaderboard.length)
+      console.log("[v0] Current user rank:", userRank)
     } catch (error) {
-      console.error("Error loading leaderboard:", error)
+      console.error("[v0] Error loading leaderboard:", error)
+      console.error("[v0] Error code:", error.code)
+      console.error("[v0] Error message:", error.message)
+
+      // Fallback to empty data on error
+      setLeaderboardData([])
+      setCurrentUserRank(null)
+      setLoading(false)
     }
+  }
+
+  const calculateBadges = (userData) => {
+    let badges = 0
+    if (userData.redScore && userData.redScore >= 30) badges++
+    if (userData.yellowScore && userData.yellowScore >= 30) badges++
+    if (userData.blueScore && userData.blueScore >= 30) badges++
+    if (userData.greenScore && userData.greenScore >= 30) badges++
+    return badges
   }
 
   const onRefresh = async () => {
@@ -90,6 +178,15 @@ export default function Leaderboard() {
       default:
         return styles.regularPlace
     }
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Icon name="hourglass-empty" size={48} color="#4CAF50" />
+        <Text style={styles.loadingText}>Memuat papan peringkat...</Text>
+      </View>
+    )
   }
 
   return (
@@ -139,55 +236,69 @@ export default function Leaderboard() {
         style={styles.leaderboardContainer}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {leaderboardData.map((user, index) => {
-          const rank = index + 1
-          const rankIcon = getRankIcon(rank)
+        {leaderboardData.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Icon name="leaderboard" size={64} color="#ccc" />
+            <Text style={styles.emptyStateText}>Belum ada data peringkat</Text>
+            <Text style={styles.emptyStateSubtext}>Selesaikan kuis untuk muncul di leaderboard!</Text>
+          </View>
+        ) : (
+          leaderboardData.map((userData, index) => {
+            const rank = index + 1
+            const rankIcon = getRankIcon(rank)
 
-          return (
-            <Card
-              key={user.id}
-              style={[styles.leaderboardCard, getRankStyle(rank), user.isCurrentUser && styles.currentUserHighlight]}
-            >
-              <Card.Content>
-                <View style={styles.leaderboardItem}>
-                  {/* Rank */}
-                  <View style={styles.rankContainer}>
-                    <Icon name={rankIcon.name} size={24} color={rankIcon.color} />
-                    <Text style={styles.rankText}>#{rank}</Text>
-                  </View>
+            return (
+              <Card
+                key={userData.id}
+                style={[
+                  styles.leaderboardCard,
+                  getRankStyle(rank),
+                  userData.isCurrentUser && styles.currentUserHighlight,
+                ]}
+              >
+                <Card.Content>
+                  <View style={styles.leaderboardItem}>
+                    {/* Rank */}
+                    <View style={styles.rankContainer}>
+                      <Icon name={rankIcon.name} size={24} color={rankIcon.color} />
+                      <Text style={styles.rankText}>#{rank}</Text>
+                    </View>
 
-                  {/* User Info */}
-                  <View style={styles.userInfo}>
-                    <Avatar.Text
-                      size={40}
-                      label={user.avatar}
-                      style={[styles.avatar, user.isCurrentUser && styles.currentUserAvatar]}
-                    />
-                    <View style={styles.userDetails}>
-                      <Text style={[styles.userName, user.isCurrentUser && styles.currentUserName]}>{user.name}</Text>
-                      <View style={styles.userStats}>
-                        <View style={styles.statBadge}>
-                          <Icon name="star" size={16} color="#FFC107" />
-                          <Text style={styles.statBadgeText}>{user.points}</Text>
-                        </View>
-                        <View style={styles.statBadge}>
-                          <Icon name="emoji-events" size={16} color="#FF9800" />
-                          <Text style={styles.statBadgeText}>{user.badges}</Text>
+                    {/* User Info */}
+                    <View style={styles.userInfo}>
+                      <Avatar.Text
+                        size={40}
+                        label={userData.avatar}
+                        style={[styles.avatar, userData.isCurrentUser && styles.currentUserAvatar]}
+                      />
+                      <View style={styles.userDetails}>
+                        <Text style={[styles.userName, userData.isCurrentUser && styles.currentUserName]}>
+                          {userData.name}
+                        </Text>
+                        <View style={styles.userStats}>
+                          <View style={styles.statBadge}>
+                            <Icon name="star" size={16} color="#FFC107" />
+                            <Text style={styles.statBadgeText}>{userData.points}</Text>
+                          </View>
+                          <View style={styles.statBadge}>
+                            <Icon name="emoji-events" size={16} color="#FF9800" />
+                            <Text style={styles.statBadgeText}>{userData.badges}</Text>
+                          </View>
                         </View>
                       </View>
                     </View>
-                  </View>
 
-                  {/* Points */}
-                  <View style={styles.pointsContainer}>
-                    <Text style={styles.pointsText}>{user.points}</Text>
-                    <Text style={styles.pointsLabel}>poin</Text>
+                    {/* Points */}
+                    <View style={styles.pointsContainer}>
+                      <Text style={styles.pointsText}>{userData.points}</Text>
+                      <Text style={styles.pointsLabel}>poin</Text>
+                    </View>
                   </View>
-                </View>
-              </Card.Content>
-            </Card>
-          )
-        })}
+                </Card.Content>
+              </Card>
+            )
+          })
+        )}
       </ScrollView>
 
       {/* Bottom Info */}
@@ -268,6 +379,23 @@ const styles = StyleSheet.create({
   leaderboardContainer: {
     flex: 1,
     paddingHorizontal: 15,
+  },
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+  },
+  emptyStateText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#666",
+    marginTop: 16,
+  },
+  emptyStateSubtext: {
+    fontSize: 14,
+    color: "#999",
+    marginTop: 8,
+    textAlign: "center",
   },
   leaderboardCard: {
     marginBottom: 8,
@@ -373,5 +501,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#666",
     textAlign: "center",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#f5f5f5",
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: "#666",
   },
 })

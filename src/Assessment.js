@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import { View, Text, StyleSheet, ScrollView, Dimensions } from "react-native"
 import { Card, ProgressBar, Chip } from "react-native-paper"
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import auth from "@react-native-firebase/auth"
+import database from "@react-native-firebase/database"
 import Icon from "react-native-vector-icons/MaterialIcons"
 import { LineChart, BarChart } from "react-native-chart-kit"
 
@@ -21,19 +22,92 @@ export default function Assessment() {
     },
   })
   const [selectedPeriod, setSelectedPeriod] = useState("week")
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [allUsersData, setAllUsersData] = useState([])
 
   useEffect(() => {
-    loadUserStats()
+    const currentUser = auth().currentUser
+    if (currentUser) {
+      setUser(currentUser)
+      loadUserStats(currentUser)
+    } else {
+      const unsubscribe = auth().onAuthStateChanged((user) => {
+        if (user) {
+          setUser(user)
+          loadUserStats(user)
+        } else {
+          setLoading(false)
+        }
+      })
+      return unsubscribe
+    }
   }, [])
 
-  const loadUserStats = async () => {
+  const loadUserStats = async (currentUser = user) => {
     try {
-      const stats = await AsyncStorage.getItem("userStats")
-      if (stats) {
-        setUserStats(JSON.parse(stats))
+      setLoading(true)
+      console.log("[v0] Loading user stats from Firebase...")
+
+      if (!currentUser) {
+        console.log("[v0] No current user found")
+        setLoading(false)
+        return
       }
+
+      const userRef = database().ref(`users/${currentUser.uid}`)
+      const userSnapshot = await userRef.once("value")
+      const userData = userSnapshot.val()
+
+      const allUsersRef = database().ref("users")
+      const allUsersSnapshot = await allUsersRef.once("value")
+      const allUsersData = allUsersSnapshot.val() || {}
+      setAllUsersData(Object.values(allUsersData))
+
+      if (userData) {
+        console.log("[v0] User data found:", userData)
+
+        const categoryProgress = {
+          environment: Math.min((userData.redScore || 0) / 100, 1),
+          health: Math.min((userData.yellowScore || 0) / 100, 1),
+          math: Math.min((userData.blueScore || 0) / 100, 1),
+          information: Math.min((userData.greenScore || 0) / 100, 1),
+        }
+
+        const badges = []
+        if (userData.redScore >= 30) badges.push("red")
+        if (userData.yellowScore >= 30) badges.push("yellow")
+        if (userData.blueScore >= 30) badges.push("blue")
+        if (userData.greenScore >= 30) badges.push("green")
+
+        setUserStats({
+          totalPoints: userData.totalScore || 0,
+          badges: badges,
+          categoryProgress: categoryProgress,
+          redScore: userData.redScore || 0,
+          yellowScore: userData.yellowScore || 0,
+          blueScore: userData.blueScore || 0,
+          greenScore: userData.greenScore || 0,
+          name: userData.name || userData.displayName || "User",
+        })
+      } else {
+        console.log("[v0] No user data found, using defaults")
+        setUserStats({
+          totalPoints: 0,
+          badges: [],
+          categoryProgress: {
+            environment: 0,
+            health: 0,
+            information: 0,
+            math: 0,
+          },
+        })
+      }
+
+      setLoading(false)
     } catch (error) {
-      console.error("Error loading user stats:", error)
+      console.error("[v0] Error loading user stats:", error)
+      setLoading(false)
     }
   }
 
@@ -45,6 +119,7 @@ export default function Assessment() {
       icon: "business",
       progress: userStats.categoryProgress.environment,
       description: "Pemahaman tentang dampak industri terhadap lingkungan",
+      score: userStats.redScore || 0,
     },
     {
       name: "Merawat Pohon",
@@ -53,6 +128,7 @@ export default function Assessment() {
       icon: "eco",
       progress: userStats.categoryProgress.health,
       description: "Pengetahuan tentang perawatan dan pentingnya pohon",
+      score: userStats.yellowScore || 0,
     },
     {
       name: "Matematika",
@@ -61,6 +137,7 @@ export default function Assessment() {
       icon: "calculate",
       progress: userStats.categoryProgress.math,
       description: "Kemampuan matematika dasar dan logika",
+      score: userStats.blueScore || 0,
     },
     {
       name: "Lingkungan",
@@ -69,6 +146,7 @@ export default function Assessment() {
       icon: "public",
       progress: userStats.categoryProgress.information,
       description: "Kesadaran menjaga kebersihan dan lingkungan",
+      score: userStats.greenScore || 0,
     },
   ]
 
@@ -76,7 +154,15 @@ export default function Assessment() {
     labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
     datasets: [
       {
-        data: [20, 45, 28, 80, 99, 43, 60],
+        data: [
+          userStats.redScore || 0,
+          userStats.yellowScore || 0,
+          userStats.blueScore || 0,
+          userStats.greenScore || 0,
+          userStats.totalPoints || 0,
+          Math.max(userStats.redScore || 0, userStats.yellowScore || 0),
+          Math.max(userStats.blueScore || 0, userStats.greenScore || 0),
+        ],
         strokeWidth: 2,
         color: (opacity = 1) => `rgba(76, 175, 80, ${opacity})`,
       },
@@ -121,15 +207,22 @@ export default function Assessment() {
     },
   }
 
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Icon name="hourglass-empty" size={48} color="#4CAF50" />
+        <Text style={styles.loadingText}>Memuat data asesmen...</Text>
+      </View>
+    )
+  }
+
   return (
     <ScrollView style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Laporan Asesmen</Text>
         <Text style={styles.headerSubtitle}>Analisis Pembelajaran Anak</Text>
       </View>
 
-      {/* Period Filter */}
       <View style={styles.filterContainer}>
         <Chip selected={selectedPeriod === "week"} onPress={() => setSelectedPeriod("week")} style={styles.filterChip}>
           Minggu Ini
@@ -146,7 +239,6 @@ export default function Assessment() {
         </Chip>
       </View>
 
-      {/* Overall Summary */}
       <Card style={styles.summaryCard}>
         <Card.Content>
           <Text style={styles.cardTitle}>Ringkasan Pencapaian</Text>
@@ -177,7 +269,6 @@ export default function Assessment() {
         </Card.Content>
       </Card>
 
-      {/* Progress Chart */}
       <Card style={styles.chartCard}>
         <Card.Content>
           <Text style={styles.cardTitle}>Grafik Perkembangan</Text>
@@ -192,7 +283,6 @@ export default function Assessment() {
         </Card.Content>
       </Card>
 
-      {/* Category Analysis */}
       <Card style={styles.chartCard}>
         <Card.Content>
           <Text style={styles.cardTitle}>Analisis per Kategori</Text>
@@ -207,7 +297,6 @@ export default function Assessment() {
         </Card.Content>
       </Card>
 
-      {/* Detailed Category Assessment */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Penilaian Detail Kategori</Text>
         {categoryData.map((category, index) => {
@@ -237,7 +326,6 @@ export default function Assessment() {
                   <ProgressBar progress={category.progress} color={category.color} style={styles.progressBar} />
                 </View>
 
-                {/* Recommendations */}
                 <View style={styles.recommendationSection}>
                   <Text style={styles.recommendationTitle}>Rekomendasi:</Text>
                   <Text style={styles.recommendationText}>
@@ -254,7 +342,6 @@ export default function Assessment() {
         })}
       </View>
 
-      {/* Learning Insights */}
       <Card style={styles.insightsCard}>
         <Card.Content>
           <Text style={styles.cardTitle}>Wawasan Pembelajaran</Text>
@@ -272,7 +359,20 @@ export default function Assessment() {
             </View>
             <View style={styles.insightItem}>
               <Icon name="trending-up" size={20} color="#4CAF50" />
-              <Text style={styles.insightText}>Peningkatan konsisten dalam 7 hari terakhir</Text>
+              <Text style={styles.insightText}>
+                {userStats.totalPoints > 50
+                  ? "Peningkatan konsisten dalam pembelajaran"
+                  : "Mulai menunjukkan kemajuan dalam belajar"}
+              </Text>
+            </View>
+            <View style={styles.insightItem}>
+              <Icon name="people" size={20} color="#9C27B0" />
+              <Text style={styles.insightText}>
+                Peringkat:{" "}
+                {allUsersData.length > 0
+                  ? `${allUsersData.filter((u) => (u.totalScore || 0) > userStats.totalPoints).length + 1} dari ${allUsersData.length} pemain`
+                  : "Data peringkat sedang dimuat"}
+              </Text>
             </View>
           </View>
         </Card.Content>
@@ -455,5 +555,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#666",
     lineHeight: 20,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#f5f5f5",
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: "#666",
   },
 })

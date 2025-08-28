@@ -4,23 +4,20 @@ import { useState } from "react"
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
+  TouchableOpacity,
   Alert,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ImageBackground,
   ActivityIndicator,
-  Dimensions,
 } from "react-native"
+import { TextInput, Card } from "react-native-paper"
+import Icon from "react-native-vector-icons/MaterialIcons"
 import auth from "@react-native-firebase/auth"
 import database from "@react-native-firebase/database"
-import Icon from "react-native-vector-icons/MaterialIcons"
 
-const { width, height } = Dimensions.get("window")
-
-const Login = ({ navigation }) => {
+export default function Login({ navigation }) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -39,18 +36,18 @@ const Login = ({ navigation }) => {
     setPasswordError("")
 
     if (!email.trim()) {
-      setEmailError("Email is required")
+      setEmailError("Email wajib diisi")
       isValid = false
     } else if (!validateEmail(email)) {
-      setEmailError("Please enter a valid email address")
+      setEmailError("Masukkan alamat email yang valid")
       isValid = false
     }
 
     if (!password) {
-      setPasswordError("Password is required")
+      setPasswordError("Password wajib diisi")
       isValid = false
     } else if (password.length < 6) {
-      setPasswordError("Password must be at least 6 characters")
+      setPasswordError("Password minimal 6 karakter")
       isValid = false
     }
 
@@ -74,39 +71,39 @@ const Login = ({ navigation }) => {
         lastLogin: new Date().toISOString(),
       })
 
-      Alert.alert("Welcome Back!", "You have successfully logged in.", [
+      Alert.alert("Selamat Datang!", "Anda berhasil masuk.", [
         {
-          text: "Continue",
+          text: "Lanjutkan",
           onPress: () => navigation.navigate("Main"),
         },
       ])
     } catch (error) {
-      let errorMessage = "Login failed. Please try again."
+      let errorMessage = "Login gagal. Silakan coba lagi."
 
       switch (error.code) {
         case "auth/user-not-found":
-          errorMessage = "No account found with this email address. Please check your email or create a new account."
+          errorMessage = "Tidak ada akun dengan email ini. Periksa email atau buat akun baru."
           break
         case "auth/wrong-password":
-          errorMessage = "Incorrect password. Please try again."
+          errorMessage = "Password salah. Silakan coba lagi."
           break
         case "auth/invalid-email":
-          errorMessage = "Please enter a valid email address."
+          errorMessage = "Masukkan alamat email yang valid."
           break
         case "auth/user-disabled":
-          errorMessage = "This account has been disabled. Please contact support."
+          errorMessage = "Akun ini telah dinonaktifkan. Hubungi dukungan."
           break
         case "auth/too-many-requests":
-          errorMessage = "Too many failed login attempts. Please try again later."
+          errorMessage = "Terlalu banyak percobaan login gagal. Coba lagi nanti."
           break
         case "auth/network-request-failed":
-          errorMessage = "Network error. Please check your internet connection."
+          errorMessage = "Kesalahan jaringan. Periksa koneksi internet Anda."
           break
         default:
           errorMessage = error.message
       }
 
-      Alert.alert("Login Error", errorMessage)
+      Alert.alert("Kesalahan Login", errorMessage)
     } finally {
       setLoading(false)
     }
@@ -114,339 +111,393 @@ const Login = ({ navigation }) => {
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      Alert.alert("Email Required", "Please enter your email address first, then tap 'Forgot Password' again.")
+      Alert.alert("Email Diperlukan", "Masukkan email Anda terlebih dahulu, lalu ketuk 'Lupa password?' lagi.")
       return
     }
 
     if (!validateEmail(email)) {
-      Alert.alert("Invalid Email", "Please enter a valid email address.")
+      Alert.alert("Email Tidak Valid", "Masukkan alamat email yang valid.")
       return
     }
 
     try {
       await auth().sendPasswordResetEmail(email.toLowerCase().trim())
       Alert.alert(
-        "Password Reset Email Sent",
-        "We've sent a password reset link to your email address. Please check your inbox and follow the instructions.",
+        "Email Reset Password Terkirim",
+        "Kami telah mengirim tautan reset password ke email Anda. Periksa kotak masuk dan ikuti petunjuknya.",
       )
     } catch (error) {
-      let errorMessage = "Failed to send password reset email."
+      let errorMessage = "Gagal mengirim email reset password."
 
       if (error.code === "auth/user-not-found") {
-        errorMessage = "No account found with this email address."
+        errorMessage = "Tidak ada akun dengan email ini."
       }
 
-      Alert.alert("Error", errorMessage)
+      Alert.alert("Kesalahan", errorMessage)
     }
   }
 
+  const handleQRLogin = () => {
+    Alert.alert("QR Login", "Scan QR code dari papan permainan untuk masuk otomatis!", [
+      {
+        text: "Batal",
+        style: "cancel",
+      },
+      {
+        text: "Buka Scanner",
+        onPress: () => navigation.navigate("QRScanner"),
+      },
+    ])
+  }
+
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContainer}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Icon name="arrow-back" size={24} color="#DC2626" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Sign In</Text>
-          <View style={styles.placeholder} />
-        </View>
-
-        {/* Welcome Section */}
-        <View style={styles.welcomeContainer}>
-          <View style={styles.logoContainer}>
-            <Icon name="visibility" size={60} color="#DC2626" />
+    <ImageBackground
+      source={require("./image/background.png")}
+      style={styles.backgroundImage}
+      resizeMode="cover"
+    >
+      <View style={styles.overlay}>
+        <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Icon name="arrow-back" size={24} color="white" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Masuk</Text>
+            <View style={styles.placeholder} />
           </View>
-          <Text style={styles.welcomeTitle}>Welcome Back!</Text>
-          <Text style={styles.welcomeSubtitle}>Sign in to continue your LLRL therapy journey</Text>
-        </View>
 
-        {/* Form Container */}
-        <View style={styles.formContainer}>
-          {/* Email Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email Address</Text>
-            <View style={[styles.inputWrapper, emailError && styles.inputError]}>
-              <Icon name="email" size={20} color="#9CA3AF" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your email address"
-                placeholderTextColor="#9CA3AF"
-                value={email}
-                onChangeText={(text) => {
-                  setEmail(text)
-                  if (emailError) setEmailError("")
-                }}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                returnKeyType="next"
-                editable={!loading}
-              />
+          {/* Logo Section */}
+          <View style={styles.logoSection}>
+            <View style={styles.logoContainer}>
+              <Icon name="school" size={80} color="#4CAF50" />
             </View>
-            {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+            <Text style={styles.appName}>Ludo Literasi</Text>
+            <Text style={styles.loginSubtitle}>Masuk ke akun kamu</Text>
           </View>
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <View style={[styles.inputWrapper, passwordError && styles.inputError]}>
-              <Icon name="lock" size={20} color="#9CA3AF" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your password"
-                placeholderTextColor="#9CA3AF"
-                value={password}
-                onChangeText={(text) => {
-                  setPassword(text)
-                  if (passwordError) setPasswordError("")
-                }}
-                secureTextEntry={!showPassword}
-                returnKeyType="done"
-                onSubmitEditing={handleLogin}
-                editable={!loading}
-              />
-              <TouchableOpacity style={styles.eyeIcon} onPress={() => setShowPassword(!showPassword)}>
-                <Icon name={showPassword ? "visibility" : "visibility-off"} size={20} color="#9CA3AF" />
+          {/* QR Login option for kids */}
+          {/* <TouchableOpacity style={styles.qrLoginButton} onPress={handleQRLogin}>
+            <Icon name="qr-code-scanner" size={32} color="white" />
+            <Text style={styles.qrLoginText}>Masuk dengan QR Code</Text>
+            <Text style={styles.qrLoginSubtext}>Untuk anak-anak</Text>
+          </TouchableOpacity> */}
+
+          {/* Login Form */}
+          <Card style={styles.formCard}>
+            <Card.Content>
+              <View style={styles.inputContainer}>
+                <TextInput
+                  label="Email"
+                  value={email}
+                  onChangeText={(text) => {
+                    setEmail(text)
+                    if (emailError) setEmailError("")
+                  }}
+                  mode="outlined"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  left={<TextInput.Icon icon="email" />}
+                  style={styles.input}
+                  theme={{ colors: { primary: "#4CAF50" } }}
+                  error={!!emailError}
+                  disabled={loading}
+                />
+                {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <TextInput
+                  label="Password"
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text)
+                    if (passwordError) setPasswordError("")
+                  }}
+                  mode="outlined"
+                  secureTextEntry={!showPassword}
+                  left={<TextInput.Icon icon="lock" />}
+                  right={
+                    <TextInput.Icon
+                      icon={showPassword ? "lock" : "lock"}
+                      onPress={() => setShowPassword(!showPassword)}
+                    />
+                  }
+                  style={styles.input}
+                  theme={{ colors: { primary: "#4CAF50" } }}
+                  error={!!passwordError}
+                  disabled={loading}
+                />
+                {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
+              </View>
+
+              <TouchableOpacity style={styles.forgotPassword} onPress={handleForgotPassword}>
+                <Text style={styles.forgotPasswordText}>Lupa password?</Text>
               </TouchableOpacity>
-            </View>
-            {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
-          </View>
 
-          {/* Forgot Password */}
-          <TouchableOpacity style={styles.forgotPasswordContainer} onPress={handleForgotPassword}>
-            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-          </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+                onPress={handleLogin}
+                disabled={loading}
+              >
+                {loading ? (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <Text style={styles.loginButtonText}>Memproses...</Text>
+                  </View>
+                ) : (
+                  <>
+                    <Text style={styles.loginButtonText}>Masuk</Text>
+                    <Icon name="arrow-forward" size={20} color="white" />
+                  </>
+                )}
+              </TouchableOpacity>
 
-          {/* Login Button */}
-          <TouchableOpacity
-            style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-            onPress={handleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
-                <Text style={styles.loginButtonText}>Signing In...</Text>
+              {/* Social login options */}
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>atau</Text>
+                <View style={styles.dividerLine} />
               </View>
-            ) : (
-              <View style={styles.buttonContent}>
-                <Icon name="login" size={20} color="#FFFFFF" />
-                <Text style={styles.loginButtonText}>Sign In</Text>
+
+              <View style={styles.socialButtons}>
+                <TouchableOpacity style={styles.socialButton}>
+                  <Icon name="g-translate" size={20} color="#DB4437" />
+                  <Text style={styles.socialButtonText}>Google</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.socialButton}>
+                  <Icon name="apple" size={20} color="#000" />
+                  <Text style={styles.socialButtonText}>Apple</Text>
+                </TouchableOpacity>
               </View>
-            )}
-          </TouchableOpacity>
+            </Card.Content>
+          </Card>
 
           {/* Register Link */}
-          <View style={styles.registerLinkContainer}>
-            <Text style={styles.registerLinkText}>Don't have an account? </Text>
+          <View style={styles.registerSection}>
+            <Text style={styles.registerText}>Belum punya akun?</Text>
             <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.registerLink}>Create Account</Text>
+              <Text style={styles.registerLink}>Daftar di sini</Text>
             </TouchableOpacity>
           </View>
-        </View>
 
-        {/* Help Section */}
-        <View style={styles.helpContainer}>
-          <Text style={styles.helpTitle}>Need Help?</Text>
-          <TouchableOpacity style={styles.helpButton}>
-            <Icon name="help-outline" size={16} color="#DC2626" />
-            <Text style={styles.helpButtonText}>Contact Support</Text>
+          {/* Guest Access */}
+          <TouchableOpacity style={styles.guestButton} onPress={() => navigation.navigate("Main")}>
+            <Icon name="person" size={20} color="#4CAF50" />
+            <Text style={styles.guestButtonText}>Lanjut sebagai Tamu</Text>
           </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </View>
+    </ImageBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FEF2F2",
-  },
-  scrollContainer: {
-    flexGrow: 1,
-    paddingBottom: 30,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 20,
-    backgroundColor: "#FFFFFF",
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#DC2626",
-  },
-  placeholder: {
-    width: 40,
-  },
-  welcomeContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 40,
-    alignItems: "center",
-  },
-  logoContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#FEE2E2",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20,
-    shadowColor: "#DC2626",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  welcomeTitle: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#DC2626",
-    marginBottom: 10,
-    textAlign: "center",
-  },
-  welcomeSubtitle: {
-    fontSize: 16,
-    color: "#6B7280",
-    textAlign: "center",
-    lineHeight: 22,
-  },
-  formContainer: {
-    paddingHorizontal: 20,
-  },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#374151",
-    marginBottom: 8,
-  },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    paddingHorizontal: 15,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  inputError: {
-    borderColor: "#EF4444",
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    paddingVertical: 15,
-    fontSize: 16,
-    color: "#374151",
-  },
-  eyeIcon: {
-    padding: 5,
-  },
   errorText: {
     fontSize: 12,
-    color: "#EF4444",
+    color: "#F44336",
     marginTop: 5,
     marginLeft: 5,
-  },
-  forgotPasswordContainer: {
-    alignItems: "flex-end",
-    marginBottom: 25,
-  },
-  forgotPasswordText: {
-    fontSize: 14,
-    color: "#DC2626",
-    fontWeight: "500",
-  },
-  loginButton: {
-    backgroundColor: "#DC2626",
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 20,
-    shadowColor: "#DC2626",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 5,
-  },
-  loginButtonDisabled: {
-    backgroundColor: "#9CA3AF",
-    shadowOpacity: 0,
-    elevation: 0,
-  },
-  buttonContent: {
-    flexDirection: "row",
-    alignItems: "center",
   },
   loadingContainer: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 10,
+  },
+  backgroundImage: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+  },
+  container: {
+    flex: 1,
+  },
+  header: {
+    backgroundColor: "rgba(76, 175, 80, 0.9)",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: 50,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+  },
+  logoSection: {
+    alignItems: "center",
+    paddingVertical: 30,
+  },
+  logoContainer: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: 50,
+    padding: 20,
+    marginBottom: 15,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#2E7D32",
+    marginTop: 10,
+    textShadowColor: "rgba(255, 255, 255, 0.8)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  loginSubtitle: {
+    fontSize: 16,
+    color: "#2E7D32",
+    marginTop: 5,
+    textShadowColor: "rgba(255, 255, 255, 0.8)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  qrLoginButton: {
+    backgroundColor: "#FF6B35",
+    marginHorizontal: 20,
+    marginBottom: 20,
+    padding: 20,
+    borderRadius: 20,
+    alignItems: "center",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  qrLoginText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+    marginTop: 8,
+  },
+  qrLoginSubtext: {
+    color: "rgba(255, 255, 255, 0.8)",
+    fontSize: 14,
+    marginTop: 4,
+  },
+  formCard: {
+    margin: 20,
+    elevation: 5,
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    borderRadius: 15,
+  },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 20,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#E0E0E0",
+  },
+  dividerText: {
+    marginHorizontal: 15,
+    color: "#666",
+    fontSize: 14,
+  },
+  socialButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  socialButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    borderRadius: 10,
+    backgroundColor: "white",
+    gap: 8,
+  },
+  socialButtonText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#333",
+  },
+  inputContainer: {
+    marginBottom: 15,
+  },
+  input: {
+    backgroundColor: "white",
+  },
+  forgotPassword: {
+    alignSelf: "flex-end",
+    marginBottom: 20,
+  },
+  forgotPasswordText: {
+    color: "#4CAF50",
+    fontSize: 14,
+  },
+  loginButton: {
+    backgroundColor: "#4CAF50",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 18,
+    borderRadius: 25,
+    gap: 10,
+  },
+  loginButtonDisabled: {
+    backgroundColor: "#ccc",
   },
   loginButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
+    color: "white",
+    fontSize: 18,
     fontWeight: "bold",
-    marginLeft: 8,
   },
-  registerLinkContainer: {
+  registerSection: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    marginTop: 20,
+    gap: 5,
   },
-  registerLinkText: {
-    fontSize: 14,
-    color: "#6B7280",
+  registerText: {
+    fontSize: 16,
+    color: "#2E7D32",
+    textShadowColor: "rgba(255, 255, 255, 0.8)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
   },
   registerLink: {
-    fontSize: 14,
-    color: "#DC2626",
-    fontWeight: "600",
-  },
-  helpContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 30,
-    alignItems: "center",
-  },
-  helpTitle: {
     fontSize: 16,
-    fontWeight: "600",
-    color: "#374151",
-    marginBottom: 10,
+    color: "#FF6B35",
+    fontWeight: "bold",
+    textShadowColor: "rgba(255, 255, 255, 0.8)",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
   },
-  helpButton: {
+  guestButton: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    justifyContent: "center",
+    margin: 20,
+    padding: 15,
+    borderWidth: 2,
+    borderColor: "#4CAF50",
+    borderRadius: 25,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    gap: 10,
   },
-  helpButtonText: {
-    fontSize: 14,
-    color: "#DC2626",
-    marginLeft: 4,
+  guestButtonText: {
+    color: "#4CAF50",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    color: "white",
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  placeholder: {
+    width: 34,
   },
 })
-
-export default Login

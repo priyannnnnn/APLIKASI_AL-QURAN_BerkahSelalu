@@ -1,8 +1,10 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, Animated } from "react-native"
+import { useState, useRef, useEffect } from "react"
+import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, Animated, Alert } from "react-native"
 import Icon from "react-native-vector-icons/MaterialIcons"
+import auth from "@react-native-firebase/auth"
+import database from "@react-native-firebase/database"
 
 const redQuestions = [
   {
@@ -37,9 +39,115 @@ export default function RedQuestions({ navigation }) {
   const [showResult, setShowResult] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [score, setScore] = useState(0)
+  const [user, setUser] = useState(null)
+  const [saving, setSaving] = useState(false)
   const buttonAnimations = useRef([new Animated.Value(1), new Animated.Value(1), new Animated.Value(1)]).current
 
   const currentQuestion = redQuestions[currentQuestionIndex]
+
+  useEffect(() => {
+    const currentUser = auth().currentUser
+    if (currentUser) {
+      setUser(currentUser)
+    } else {
+      Alert.alert("Error", "Please login first")
+      navigation.goBack()
+    }
+  }, [])
+
+  const saveScoreToFirebase = async (finalScore) => {
+    if (!user) {
+      console.log("[ERROR] No user found for saving score")
+      return false
+    }
+
+    setSaving(true)
+    console.log("[DEBUG] Starting to save score for user:", user.uid)
+    console.log("[DEBUG] Final red score:", finalScore)
+
+    try {
+      const timestamp = Date.now()
+      const userRef = database().ref(`users/${user.uid}`)
+
+      // First, get current user data to calculate totals
+      const userSnapshot = await userRef.once('value')
+      const userData = userSnapshot.val() || {}
+      
+      console.log("[DEBUG] Current user data:", userData)
+
+      // Get current scores
+      const currentScores = userData.scores || {}
+      const currentRedScore = currentScores.red?.score || 0
+      const currentYellowScore = currentScores.yellow?.score || 0
+      const currentBlueScore = currentScores.blue?.score || 0
+      const currentGreenScore = currentScores.green?.score || 0
+
+      // Calculate new total score
+      const newTotalScore = finalScore + currentYellowScore + currentBlueScore + currentGreenScore
+
+      console.log("[DEBUG] Score calculation:")
+      console.log("- New red score:", finalScore)
+      console.log("- Current yellow:", currentYellowScore)
+      console.log("- Current blue:", currentBlueScore)
+      console.log("- Current green:", currentGreenScore)
+      console.log("- New total:", newTotalScore)
+
+      // Prepare the update data
+      const updateData = {
+        [`scores/red`]: {
+          score: finalScore,
+          timestamp: timestamp,
+          questionsAnswered: redQuestions.length,
+          lastPlayed: new Date().toISOString(),
+        },
+        totalScore: newTotalScore,
+        redScore: finalScore, // For easier access in leaderboard
+        yellowScore: currentYellowScore,
+        blueScore: currentBlueScore,
+        greenScore: currentGreenScore,
+        name: user.displayName || user.email || 'Anonymous',
+        lastUpdated: timestamp,
+      }
+
+      // Save to users node
+      await userRef.update(updateData)
+      console.log("[DEBUG] User data updated successfully")
+
+      // Save to leaderboard node for easy leaderboard access
+      const leaderboardData = {
+        name: user.displayName || user.email || 'Anonymous',
+        totalScore: newTotalScore,
+        redScore: finalScore,
+        yellowScore: currentYellowScore,
+        blueScore: currentBlueScore,
+        greenScore: currentGreenScore,
+        lastUpdated: timestamp,
+      }
+
+      await database().ref(`leaderboard/${user.uid}`).set(leaderboardData)
+      console.log("[DEBUG] Leaderboard updated successfully")
+
+      setSaving(false)
+      return true
+
+    } catch (error) {
+      console.error("[ERROR] Error saving score:", error)
+      console.error("[ERROR] Error code:", error.code)
+      console.error("[ERROR] Error message:", error.message)
+      
+      setSaving(false)
+      
+      // Show user-friendly error message
+      Alert.alert(
+        "Save Error", 
+        "Failed to save your score. Please try again or check your internet connection.",
+        [
+          { text: "OK" }
+        ]
+      )
+      return false
+    }
+  }
 
   const handleAnswerSelect = (answerIndex) => {
     setSelectedAnswer(answerIndex)
@@ -70,15 +178,37 @@ export default function RedQuestions({ navigation }) {
       setScore((prev) => prev + 10)
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
       if (currentQuestionIndex < redQuestions.length - 1) {
-        // Next question
         setCurrentQuestionIndex((prev) => prev + 1)
         setSelectedAnswer(null)
         setShowResult(false)
       } else {
-        // All questions completed
-        navigation.goBack()
+        // Quiz completed
+        const finalScore = correct ? score + 10 : score
+        console.log("[DEBUG] Quiz completed with final score:", finalScore)
+        
+        // Save score to Firebase
+        const saveSuccess = await saveScoreToFirebase(finalScore)
+        
+        if (saveSuccess) {
+          Alert.alert(
+            "Quiz Completed!", 
+            `Your Red Card Score: ${finalScore} points\n\nScore saved successfully!`, 
+            [
+              { text: "OK", onPress: () => navigation.goBack() },
+            ]
+          )
+        } else {
+          Alert.alert(
+            "Quiz Completed!", 
+            `Your Red Card Score: ${finalScore} points\n\nNote: Score could not be saved. Please check your internet connection.`, 
+            [
+              { text: "Retry Save", onPress: () => saveScoreToFirebase(finalScore) },
+              { text: "Continue", onPress: () => navigation.goBack() },
+            ]
+          )
+        }
       }
     }, 2000)
   }
@@ -135,6 +265,9 @@ export default function RedQuestions({ navigation }) {
             <Icon name={isCorrect ? "check-circle" : "cancel"} size={80} color={isCorrect ? "#4CAF50" : "#F44336"} />
             <Text style={styles.resultText}>{isCorrect ? "Correct!" : "Wrong Answer"}</Text>
             <Text style={styles.scoreText}>Score: {score}</Text>
+            {saving && (
+              <Text style={styles.savingText}>Saving score...</Text>
+            )}
           </View>
         )}
       </View>
@@ -258,5 +391,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "#7F8C8D",
     fontWeight: "600",
+  },
+  savingText: {
+    fontSize: 16,
+    color: "#3498DB",
+    marginTop: 10,
+    fontStyle: "italic",
   },
 })
