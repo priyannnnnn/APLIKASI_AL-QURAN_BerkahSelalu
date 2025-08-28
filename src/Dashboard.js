@@ -19,6 +19,11 @@ export default function Dashboard({ navigation }) {
       health: 0,
       information: 0,
       math: 0,
+      system: 0,
+      monitoring: 0,
+      localization: 0,
+      community: 0,
+      premium: 0,
     },
   })
 
@@ -39,28 +44,86 @@ export default function Dashboard({ navigation }) {
 
   const categoryCards = [
     {
-      title: "Dampak Industri",
+      title: "Industrial Impact",
       icon: "business",
       progress: 0,
-      description: "Pelajari dampak industri pada lingkungan",
+      description: "Learn about industrial impact on the environment",
     },
     {
-      title: "Merawat Pohon",
+      title: "Tree Care",
       icon: "eco",
       progress: 0,
-      description: "Belajar cara merawat dan menjaga pohon",
+      description: "Learn how to care for and protect trees",
     },
     {
-      title: "Matematika",
+      title: "Mathematics",
       icon: "calculate",
       progress: 0,
-      description: "Latihan matematika dasar yang menyenangkan",
+      description: "Fun basic mathematics practice",
     },
     {
-      title: "Lingkungan",
+      title: "Environment",
       icon: "public",
       progress: 0,
-      description: "Pelajari cara menjaga lingkungan sekitar",
+      description: "Learn how to protect the surrounding environment",
+    },
+  ]
+
+  const additionalFeatures = [
+    {
+      id: "dynamic_qr",
+      title: "Dynamic QR Code System",
+      icon: "qr-code-scanner",
+      description: "QR Code di flashcard tidak menyimpan soal langsung, hanya ID unik",
+      tokenReward: 100,
+      estimatedTime: "10 menit",
+      difficulty: "easy",
+      features: ["UpdateableContent", "NoReprint", "DatabaseDriven"],
+      category: "system",
+    },
+    {
+      id: "parental_dashboard",
+      title: "Parental Dashboard & Monitoring",
+      icon: "dashboard",
+      description: "Dashboard untuk orang tua berisi progress, analitik, laporan",
+      tokenReward: 200,
+      estimatedTime: "20 menit",
+      difficulty: "medium",
+      features: ["ProgressTracking", "Analytics", "Reports"],
+      category: "monitoring",
+    },
+    {
+      id: "multi_language",
+      title: "Multi-Language Localization",
+      icon: "language",
+      description: "Konten bisa disesuaikan dengan bahasa & budaya lokal",
+      tokenReward: 150,
+      estimatedTime: "15 menit",
+      difficulty: "medium",
+      features: ["i18n", "CulturalAdaptation", "AutoDetect"],
+      category: "localization",
+    },
+    {
+      id: "community_platform",
+      title: "Community Platform – Parenting Hub",
+      icon: "forum",
+      description: "Platform sosial untuk orang tua sharing pengalaman parenting",
+      tokenReward: 300,
+      estimatedTime: "25 menit",
+      difficulty: "hard",
+      features: ["SocialPlatform", "ForumDiscussion", "ParentingTips"],
+      category: "community",
+    },
+    {
+      id: "premium_monetization",
+      title: "Premium Monetization – Digital Certificate",
+      icon: "verified",
+      description: "Anak bisa menukar token dengan sertifikat digital verifiable",
+      tokenReward: 500,
+      estimatedTime: "30 menit",
+      difficulty: "hard",
+      features: ["DigitalCertificate", "BlockchainVerify", "TokenSystem"],
+      category: "premium",
     },
   ]
 
@@ -107,8 +170,8 @@ export default function Dashboard({ navigation }) {
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.welcomeText}>Selamat Datang!</Text>
-        <Text style={styles.nameText}>Pemain Ludo Literasi</Text>
+        <Text style={styles.welcomeText}>Welcome!</Text>
+        <Text style={styles.nameText}>Ludo Literacy Player</Text>
         <View style={styles.progressContainer}>
           <CircularProgress progress={userStats.totalPoints} total={userStats.maxPoints} />
         </View>
@@ -123,7 +186,7 @@ export default function Dashboard({ navigation }) {
 
         <TouchableOpacity style={styles.actionCard} onPress={() => navigation.navigate("Progress")}>
           <Icon name="emoji-events" size={32} color="#2ECC71" />
-          <Text style={styles.actionText}>Lihat Badge</Text>
+          <Text style={styles.actionText}>View Badges</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionCard} onPress={() => navigation.navigate("Leaderboard")}>
@@ -134,7 +197,7 @@ export default function Dashboard({ navigation }) {
 
       {/* Category Cards */}
       <View style={styles.categoriesSection}>
-        <Text style={styles.sectionTitle}>Kategori Pembelajaran</Text>
+        <Text style={styles.sectionTitle}>Learning Categories</Text>
         <View style={styles.categoriesContainer}>
           {categoryCards.map((category, index) => (
             <View key={index} style={styles.categoryCard}>
@@ -151,6 +214,43 @@ export default function Dashboard({ navigation }) {
                 </View>
               </View>
             </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Additional Features Section */}
+      <View style={styles.categoriesSection}>
+        <Text style={styles.sectionTitle}>Additional Features</Text>
+        <View style={styles.categoriesContainer}>
+          {additionalFeatures.map((feature, index) => (
+            <TouchableOpacity key={feature.id || index} style={styles.categoryCard}>
+              <View style={styles.categoryContent}>
+                <View style={styles.categoryIcon}>
+                  <Icon name={feature.icon} size={24} color="#2ECC71" />
+                </View>
+                <View style={styles.categoryInfo}>
+                  <Text style={styles.categoryTitle}>{feature.title}</Text>
+                  <Text style={styles.categoryDescription}>{feature.description}</Text>
+                  <View style={styles.cardFeatures}>
+                    <Text style={styles.tokenReward}>🪙 {feature.tokenReward || 0} tokens</Text>
+                    <Text style={styles.estimatedTime}>⏱️ {feature.estimatedTime || "15 menit"}</Text>
+                  </View>
+                  {feature.features && (
+                    <View style={styles.featuresList}>
+                      {feature.features.slice(0, 2).map((featureTag, idx) => (
+                        <Text key={idx} style={styles.featureTag}>
+                          #{featureTag}
+                        </Text>
+                      ))}
+                    </View>
+                  )}
+                </View>
+                <View style={styles.categoryProgress}>
+                  <Text style={styles.progressPercentage}>{userStats.categoryProgress[feature.category] || 0}%</Text>
+                  <Text style={styles.difficultyBadge}>{feature.difficulty || "medium"}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
           ))}
         </View>
       </View>
@@ -300,5 +400,40 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "bold",
     color: "#666",
+  },
+  cardFeatures: {
+    flexDirection: "row",
+    marginTop: 8,
+    gap: 15,
+  },
+  tokenReward: {
+    fontSize: 11,
+    color: "#F39C12",
+    fontWeight: "600",
+  },
+  estimatedTime: {
+    fontSize: 11,
+    color: "#3498DB",
+    fontWeight: "600",
+  },
+  featuresList: {
+    flexDirection: "row",
+    marginTop: 6,
+    gap: 8,
+  },
+  featureTag: {
+    fontSize: 10,
+    color: "#2ECC71",
+    backgroundColor: "#E8F5E8",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    fontWeight: "500",
+  },
+  difficultyBadge: {
+    fontSize: 10,
+    color: "#666",
+    marginTop: 4,
+    textTransform: "capitalize",
   },
 })

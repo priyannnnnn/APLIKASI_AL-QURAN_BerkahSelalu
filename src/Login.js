@@ -36,18 +36,18 @@ export default function Login({ navigation }) {
     setPasswordError("")
 
     if (!email.trim()) {
-      setEmailError("Email wajib diisi")
+      setEmailError("Email is required")
       isValid = false
     } else if (!validateEmail(email)) {
-      setEmailError("Masukkan alamat email yang valid")
+      setEmailError("Enter a valid email address")
       isValid = false
     }
 
     if (!password) {
-      setPasswordError("Password wajib diisi")
+      setPasswordError("Password is required")
       isValid = false
     } else if (password.length < 6) {
-      setPasswordError("Password minimal 6 karakter")
+      setPasswordError("Password must be at least 6 characters")
       isValid = false
     }
 
@@ -71,39 +71,39 @@ export default function Login({ navigation }) {
         lastLogin: new Date().toISOString(),
       })
 
-      Alert.alert("Selamat Datang!", "Anda berhasil masuk.", [
+      Alert.alert("Welcome!", "You have successfully logged in.", [
         {
-          text: "Lanjutkan",
+          text: "Continue",
           onPress: () => navigation.navigate("Main"),
         },
       ])
     } catch (error) {
-      let errorMessage = "Login gagal. Silakan coba lagi."
+      let errorMessage = "Login failed. Please try again."
 
       switch (error.code) {
         case "auth/user-not-found":
-          errorMessage = "Tidak ada akun dengan email ini. Periksa email atau buat akun baru."
+          errorMessage = "No account found with this email. Check your email or create a new account."
           break
         case "auth/wrong-password":
-          errorMessage = "Password salah. Silakan coba lagi."
+          errorMessage = "Wrong password. Please try again."
           break
         case "auth/invalid-email":
-          errorMessage = "Masukkan alamat email yang valid."
+          errorMessage = "Enter a valid email address."
           break
         case "auth/user-disabled":
-          errorMessage = "Akun ini telah dinonaktifkan. Hubungi dukungan."
+          errorMessage = "This account has been disabled. Contact support."
           break
         case "auth/too-many-requests":
-          errorMessage = "Terlalu banyak percobaan login gagal. Coba lagi nanti."
+          errorMessage = "Too many failed login attempts. Try again later."
           break
         case "auth/network-request-failed":
-          errorMessage = "Kesalahan jaringan. Periksa koneksi internet Anda."
+          errorMessage = "Network error. Check your internet connection."
           break
         default:
           errorMessage = error.message
       }
 
-      Alert.alert("Kesalahan Login", errorMessage)
+      Alert.alert("Login Error", errorMessage)
     } finally {
       setLoading(false)
     }
@@ -111,40 +111,40 @@ export default function Login({ navigation }) {
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      Alert.alert("Email Diperlukan", "Masukkan email Anda terlebih dahulu, lalu ketuk 'Lupa password?' lagi.")
+      Alert.alert("Email Required", "Enter your email first, then tap 'Forgot password?' again.")
       return
     }
 
     if (!validateEmail(email)) {
-      Alert.alert("Email Tidak Valid", "Masukkan alamat email yang valid.")
+      Alert.alert("Invalid Email", "Enter a valid email address.")
       return
     }
 
     try {
       await auth().sendPasswordResetEmail(email.toLowerCase().trim())
       Alert.alert(
-        "Email Reset Password Terkirim",
-        "Kami telah mengirim tautan reset password ke email Anda. Periksa kotak masuk dan ikuti petunjuknya.",
+        "Password Reset Email Sent",
+        "We have sent a password reset link to your email. Check your inbox and follow the instructions.",
       )
     } catch (error) {
-      let errorMessage = "Gagal mengirim email reset password."
+      let errorMessage = "Failed to send password reset email."
 
       if (error.code === "auth/user-not-found") {
-        errorMessage = "Tidak ada akun dengan email ini."
+        errorMessage = "No account found with this email."
       }
 
-      Alert.alert("Kesalahan", errorMessage)
+      Alert.alert("Error", errorMessage)
     }
   }
 
   const handleQRLogin = () => {
-    Alert.alert("QR Login", "Scan QR code dari papan permainan untuk masuk otomatis!", [
+    Alert.alert("QR Login", "Scan QR code from the game board to login automatically!", [
       {
-        text: "Batal",
+        text: "Cancel",
         style: "cancel",
       },
       {
-        text: "Buka Scanner",
+        text: "Open Scanner",
         onPress: () => navigation.navigate("QRScanner"),
       },
     ])
@@ -163,7 +163,7 @@ export default function Login({ navigation }) {
             <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
               <Icon name="arrow-back" size={24} color="white" />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Masuk</Text>
+            <Text style={styles.headerTitle}>Sign In</Text>
             <View style={styles.placeholder} />
           </View>
 
@@ -173,15 +173,8 @@ export default function Login({ navigation }) {
               <Icon name="school" size={80} color="#4CAF50" />
             </View>
             <Text style={styles.appName}>Ludo Literasi</Text>
-            <Text style={styles.loginSubtitle}>Masuk ke akun kamu</Text>
+            <Text style={styles.loginSubtitle}>Sign in to your account</Text>
           </View>
-
-          {/* QR Login option for kids */}
-          {/* <TouchableOpacity style={styles.qrLoginButton} onPress={handleQRLogin}>
-            <Icon name="qr-code-scanner" size={32} color="white" />
-            <Text style={styles.qrLoginText}>Masuk dengan QR Code</Text>
-            <Text style={styles.qrLoginSubtext}>Untuk anak-anak</Text>
-          </TouchableOpacity> */}
 
           {/* Login Form */}
           <Card style={styles.formCard}>
@@ -219,7 +212,7 @@ export default function Login({ navigation }) {
                   left={<TextInput.Icon icon="lock" />}
                   right={
                     <TextInput.Icon
-                      icon={showPassword ? "lock" : "lock"}
+                      icon={showPassword ? "visibility-off" : "visibility"}
                       onPress={() => setShowPassword(!showPassword)}
                     />
                   }
@@ -232,7 +225,7 @@ export default function Login({ navigation }) {
               </View>
 
               <TouchableOpacity style={styles.forgotPassword} onPress={handleForgotPassword}>
-                <Text style={styles.forgotPasswordText}>Lupa password?</Text>
+                <Text style={styles.forgotPasswordText}>Forgot password?</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -243,11 +236,11 @@ export default function Login({ navigation }) {
                 {loading ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color="#FFFFFF" />
-                    <Text style={styles.loginButtonText}>Memproses...</Text>
+                    <Text style={styles.loginButtonText}>Processing...</Text>
                   </View>
                 ) : (
                   <>
-                    <Text style={styles.loginButtonText}>Masuk</Text>
+                    <Text style={styles.loginButtonText}>Sign In</Text>
                     <Icon name="arrow-forward" size={20} color="white" />
                   </>
                 )}
@@ -256,7 +249,7 @@ export default function Login({ navigation }) {
               {/* Social login options */}
               <View style={styles.divider}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>atau</Text>
+                <Text style={styles.dividerText}>or</Text>
                 <View style={styles.dividerLine} />
               </View>
 
@@ -275,16 +268,16 @@ export default function Login({ navigation }) {
 
           {/* Register Link */}
           <View style={styles.registerSection}>
-            <Text style={styles.registerText}>Belum punya akun?</Text>
+            <Text style={styles.registerText}>Don't have an account?</Text>
             <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-              <Text style={styles.registerLink}>Daftar di sini</Text>
+              <Text style={styles.registerLink}>Sign up here</Text>
             </TouchableOpacity>
           </View>
 
           {/* Guest Access */}
           <TouchableOpacity style={styles.guestButton} onPress={() => navigation.navigate("Main")}>
             <Icon name="person" size={20} color="#4CAF50" />
-            <Text style={styles.guestButtonText}>Lanjut sebagai Tamu</Text>
+            <Text style={styles.guestButtonText}>Continue as Guest</Text>
           </TouchableOpacity>
         </KeyboardAvoidingView>
       </View>

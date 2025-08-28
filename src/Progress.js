@@ -10,12 +10,12 @@ const { width } = Dimensions.get("window")
 
 export default function Progress() {
   const [userStats, setUserStats] = useState({
-    totalPoints: 0,
+    totalPoints: 18,
     badges: [],
     categoryProgress: {
       environment: 0,
-      health: 0,
-      information: 0,
+      health: 8,
+      information: 10,
       math: 0,
     },
   })
@@ -39,36 +39,36 @@ export default function Progress() {
     {
       name: "Eco Saver",
       emoji: "🌱",
-      description: "Jawab 5 soal lingkungan dengan benar",
+      description: "Answer 5 environmental questions correctly",
       category: "environment",
       threshold: 50,
     },
     {
       name: "Health Hero",
       emoji: "❤️",
-      description: "Jawab 5 soal kesehatan dengan benar",
+      description: "Answer 5 health questions correctly",
       category: "health",
       threshold: 50,
     },
     {
       name: "Math Master",
       emoji: "🧮",
-      description: "Jawab 5 soal matematika dengan benar",
+      description: "Answer 5 math questions correctly",
       category: "math",
       threshold: 50,
     },
     {
       name: "Info Detective",
       emoji: "🔍",
-      description: "Jawab 5 soal informasi dengan benar",
+      description: "Answer 5 information questions correctly",
       category: "information",
       threshold: 50,
     },
-    { name: "Super Learner", emoji: "⭐", description: "Kumpulkan 100 poin total", category: "total", threshold: 100 },
+    { name: "Super Learner", emoji: "⭐", description: "Collect 100 total points", category: "total", threshold: 100 },
     {
       name: "Quiz Champion",
       emoji: "🏆",
-      description: "Jawab 20 soal dengan benar",
+      description: "Answer 20 questions correctly",
       category: "total",
       threshold: 200,
     },
@@ -76,28 +76,28 @@ export default function Progress() {
 
   const categoryData = [
     {
-      name: "Dampak Industri",
+      name: "Industrial Impact",
       key: "environment",
       color: "#F44336",
       icon: "business",
       progress: userStats.categoryProgress.environment,
     },
     {
-      name: "Merawat Pohon",
+      name: "Tree Care",
       key: "health",
       color: "#FFC107",
       icon: "eco",
       progress: userStats.categoryProgress.health,
     },
     {
-      name: "Matematika",
+      name: "Mathematics",
       key: "math",
       color: "#2196F3",
       icon: "calculate",
       progress: userStats.categoryProgress.math,
     },
     {
-      name: "Lingkungan",
+      name: "Environment",
       key: "information",
       color: "#4CAF50",
       icon: "public",
@@ -123,24 +123,24 @@ export default function Progress() {
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Progress & Badge</Text>
+        <Text style={styles.headerTitle}>Progress & Badges</Text>
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
             <Icon name="star" size={24} color="#FFC107" />
             <Text style={styles.statValue}>{userStats.totalPoints}</Text>
-            <Text style={styles.statLabel}>Total Poin</Text>
+            <Text style={styles.statLabel}>Total Points</Text>
           </View>
           <View style={styles.statItem}>
             <Icon name="emoji-events" size={24} color="#FF9800" />
             <Text style={styles.statValue}>{userStats.badges.length}</Text>
-            <Text style={styles.statLabel}>Badge</Text>
+            <Text style={styles.statLabel}>Badges</Text>
           </View>
         </View>
       </View>
 
       {/* Category Progress */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Progress Kategori</Text>
+        <Text style={styles.sectionTitle}>Category Progress</Text>
         {categoryData.map((category, index) => (
           <Card key={index} style={styles.categoryCard}>
             <Card.Content>
@@ -159,7 +159,7 @@ export default function Progress() {
 
       {/* Badges Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Koleksi Badge</Text>
+        <Text style={styles.sectionTitle}>Badge Collection</Text>
         <View style={styles.badgesGrid}>
           {allBadges.map((badge, index) => {
             const status = getBadgeStatus(badge)
@@ -179,7 +179,7 @@ export default function Progress() {
                   {status === "earned" && (
                     <View style={styles.earnedIndicator}>
                       <Icon name="check-circle" size={20} color="#4CAF50" />
-                      <Text style={styles.earnedText}>Diperoleh!</Text>
+                      <Text style={styles.earnedText}>Earned!</Text>
                     </View>
                   )}
                 </Card.Content>
@@ -191,21 +191,21 @@ export default function Progress() {
 
       {/* Achievement Summary */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Ringkasan Pencapaian</Text>
+        <Text style={styles.sectionTitle}>Achievement Summary</Text>
         <Card style={styles.summaryCard}>
           <Card.Content>
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Soal Dijawab Benar:</Text>
+              <Text style={styles.summaryLabel}>Questions Answered Correctly:</Text>
               <Text style={styles.summaryValue}>{Math.floor(userStats.totalPoints / 10)}</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Badge Terkumpul:</Text>
+              <Text style={styles.summaryLabel}>Badges Collected:</Text>
               <Text style={styles.summaryValue}>
                 {userStats.badges.length}/{allBadges.length}
               </Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Kategori Terfavorit:</Text>
+              <Text style={styles.summaryLabel}>Favorite Category:</Text>
               <Text style={styles.summaryValue}>
                 {categoryData.reduce((prev, current) => (prev.progress > current.progress ? prev : current)).name}
               </Text>

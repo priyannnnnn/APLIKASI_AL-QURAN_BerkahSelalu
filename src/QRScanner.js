@@ -36,29 +36,29 @@ const questionsDB = {
     },
     {
       id: 3,
-      question: "Asap pabrik terlalu banyak membuat udara jadi?",
-      options: ["Bersih", "Kotor", "Wangi", "Dingin"],
+      question: "Too much factory smoke makes the air?",
+      options: ["Clean", "Dirty", "Fragrant", "Cold"],
       correct: 1,
       used: false,
     },
     {
       id: 4,
-      question: "Buang sampah ke sungai itu baik atau buruk?",
-      options: ["Baik", "Buruk", "Biasa saja", "Tidak tahu"],
+      question: "Is throwing trash in the river good or bad?",
+      options: ["Good", "Bad", "Normal", "Don't know"],
       correct: 1,
       used: false,
     },
     {
       id: 5,
-      question: "Limbah pabrik sebaiknya dibuang ke?",
-      options: ["Sungai", "Tempat khusus", "Tanah", "Udara"],
+      question: "Factory waste should be disposed of in?",
+      options: ["River", "Special place", "Soil", "Air"],
       correct: 1,
       used: false,
     },
     {
       id: 6,
-      question: "Polusi udara berbahaya untuk?",
-      options: ["Tumbuhan", "Hewan", "Manusia", "Semua benar"],
+      question: "Air pollution is dangerous for?",
+      options: ["Plants", "Animals", "Humans", "All correct"],
       correct: 3,
       used: false,
     },
@@ -66,29 +66,29 @@ const questionsDB = {
   yellow: [
     {
       id: 7,
-      question: "Pohon memberi kita apa?",
-      options: ["Air", "Oksigen", "Makanan", "Uang"],
+      question: "What do trees give us?",
+      options: ["Water", "Oxygen", "Food", "Money"],
       correct: 1,
       used: false,
     },
     {
       id: 8,
-      question: "Kalau pohon ditebang, kita harus?",
-      options: ["Diam saja", "Menanam lagi", "Senang", "Marah"],
+      question: "If trees are cut down, we should?",
+      options: ["Stay silent", "Plant again", "Be happy", "Be angry"],
       correct: 1,
       used: false,
     },
     {
       id: 9,
-      question: "Daun yang gugur berguna untuk?",
-      options: ["Sampah", "Pupuk alami", "Dibakar", "Tidak berguna"],
+      question: "Fallen leaves are useful for?",
+      options: ["Trash", "Natural fertilizer", "Burning", "Useless"],
       correct: 1,
       used: false,
     },
     {
       id: 10,
-      question: "Cara merawat tanaman yang baik adalah?",
-      options: ["Tidak disiram", "Disiram setiap hari", "Dibiarkan saja", "Dipotong"],
+      question: "The right way to care for plants is?",
+      options: ["Don't water", "Water every day", "Leave alone", "Cut"],
       correct: 1,
       used: false,
     },
@@ -103,8 +103,8 @@ const questionsDB = {
     },
     {
       id: 12,
-      question: "Bentuk ini bulat, namanya?",
-      options: ["Kotak", "Lingkaran", "Segitiga", "Persegi"],
+      question: "This shape is round, what is it called?",
+      options: ["Square", "Circle", "Triangle", "Rectangle"],
       correct: 1,
       used: false,
     },
@@ -117,7 +117,7 @@ const questionsDB = {
     },
     {
       id: 14,
-      question: "Berapa sisi segitiga?",
+      question: "How many sides does a triangle have?",
       options: ["2", "3", "4", "5"],
       correct: 1,
       used: false,
@@ -126,29 +126,29 @@ const questionsDB = {
   green: [
     {
       id: 15,
-      question: "Sampah plastik harus dibuang di?",
-      options: ["Sungai", "Tempat sampah", "Jalan", "Taman"],
+      question: "Plastic waste should be thrown in?",
+      options: ["River", "Trash bin", "Street", "Park"],
       correct: 1,
       used: false,
     },
     {
       id: 16,
-      question: "Kalau melihat sampah di taman, apa yang harus dilakukan?",
-      options: ["Biarkan saja", "Ambil dan buang ke tempatnya", "Tendang", "Foto"],
+      question: "If you see trash in the park, what should you do?",
+      options: ["Leave it", "Pick it up and throw it away", "Kick it", "Take a photo"],
       correct: 1,
       used: false,
     },
     {
       id: 17,
-      question: "Air bersih penting untuk?",
-      options: ["Minum", "Mandi", "Memasak", "Semua benar"],
+      question: "Clean water is important for?",
+      options: ["Drinking", "Bathing", "Cooking", "All correct"],
       correct: 3,
       used: false,
     },
     {
       id: 18,
-      question: "Cara menghemat air adalah?",
-      options: ["Biarkan keran terbuka", "Matikan keran setelah pakai", "Buang air sembarangan", "Tidak peduli"],
+      question: "How to save water is?",
+      options: ["Leave the tap open", "Turn off tap after use", "Waste water", "Don't care"],
       correct: 1,
       used: false,
     },
@@ -157,7 +157,7 @@ const questionsDB = {
 
 const categoryThemes = {
   red: {
-    name: "Merah",
+    name: "Red",
     topic: "Save the Ocean",
     color: "#F44336",
     emoji: "🌊",
@@ -165,7 +165,7 @@ const categoryThemes = {
     buttonColors: ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4"],
   },
   yellow: {
-    name: "Kuning",
+    name: "Yellow",
     topic: "Tree Care",
     color: "#FFC107",
     emoji: "🌳",
@@ -173,7 +173,7 @@ const categoryThemes = {
     buttonColors: ["#FFD93D", "#6BCF7F", "#4D96FF", "#FF9F43"],
   },
   blue: {
-    name: "Biru",
+    name: "Blue",
     topic: "Mathematics",
     color: "#2196F3",
     emoji: "🧮",
@@ -181,7 +181,7 @@ const categoryThemes = {
     buttonColors: ["#74B9FF", "#00B894", "#FDCB6E", "#E17055"],
   },
   green: {
-    name: "Hijau",
+    name: "Green",
     topic: "Environment",
     color: "#4CAF50",
     emoji: "🌍",
@@ -194,11 +194,11 @@ const requestCameraPermission = async () => {
   if (Platform.OS === "android") {
     try {
       const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
-        title: "Izin Kamera",
-        message: "Aplikasi Ludo Literasi memerlukan akses kamera untuk memindai QR code.",
-        buttonNeutral: "Tanya Nanti",
-        buttonNegative: "Tolak",
-        buttonPositive: "Izinkan",
+        title: "Camera Permission",
+        message: "Ludo Literacy app needs camera access to scan QR codes.",
+        buttonNeutral: "Ask Later",
+        buttonNegative: "Deny",
+        buttonPositive: "Allow",
       })
 
       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
@@ -207,8 +207,8 @@ const requestCameraPermission = async () => {
       } else {
         console.log("[v0] Camera permission denied")
         Alert.alert(
-          "Izin Kamera Diperlukan",
-          "Untuk memindai QR code, aplikasi memerlukan akses kamera. Silakan berikan izin di pengaturan aplikasi.",
+          "Camera Permission Required",
+          "To scan QR codes, the app needs camera access. Please grant permission in app settings.",
           [{ text: "OK" }],
         )
         return false
@@ -240,16 +240,16 @@ const startCameraSimulation = (setShowCameraSimulation, setCameraTimer, navigati
               navigation.navigate("RedQuestions")
               break
             case "yellow":
-              navigation.navigate("RedQuestions")
+              navigation.navigate("YellowQuestions")
               break
             case "blue":
-              navigation.navigate("RedQuestions")
+              navigation.navigate("BlueQuestions")
               break
             case "green":
-              navigation.navigate("RedQuestions")
+              navigation.navigate("GreenQuestions")
               break
             default:
-              navigation.navigate("RedQuestions")
+              navigation.navigate("GreenQuestions")
           }
         }, 500)
         return 0
@@ -303,9 +303,9 @@ export default function QRScanner({ navigation }) {
       <View style={styles.content}>
         <View style={styles.instructionCard}>
           <Icon name="qr-code-scanner" size={60} color="#2ECC71" />
-          <Text style={styles.instructionTitle}>Pindai Kartu Ludo Literasi</Text>
+          <Text style={styles.instructionTitle}>Scan Ludo Literacy Card</Text>
           <Text style={styles.instructionText}>
-            Lempar dadu fisik di papan permainan, lalu pindai kartu untuk mendapatkan pertanyaan edukatif!
+            Roll the physical dice on the game board, then scan the card to get educational questions!
           </Text>
         </View>
 
@@ -314,13 +314,13 @@ export default function QRScanner({ navigation }) {
           onPress={() => openCamera(setShowCameraSimulation, setCameraTimer, navigation)}
         >
           <Icon name="qr-code-scanner" size={24} color="#fff" style={styles.scanIcon} />
-          <Text style={styles.scanButtonText}>Mulai Pindai Kartu</Text>
+          <Text style={styles.scanButtonText}>Start Scanning Card</Text>
         </TouchableOpacity>
       </View>
 
       <Modal visible={showCameraSimulation} animationType="fade" transparent={false}>
         <ImageBackground
-          source={require("./image/mission-card.png")}
+          source={require("./image/mission-cardd.png")}
           style={styles.cameraSimulationBackground}
           resizeMode="cover"
         >
@@ -329,7 +329,7 @@ export default function QRScanner({ navigation }) {
               <Text style={styles.timerText}>{cameraTimer}</Text>
             </View>
 
-            <Text style={styles.scanningText}>Sedang memindai kartu...</Text>
+            <Text style={styles.scanningText}>Scanning card...</Text>
 
             <View style={styles.scanningFrame}>
               <View style={[styles.corner, styles.topLeft]} />

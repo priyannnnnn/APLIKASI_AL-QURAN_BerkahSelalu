@@ -9,26 +9,26 @@ import database from "@react-native-firebase/database"
 const redQuestions = [
   {
     id: 1,
-    question: "Pabrik mengeluarkan asap hitam. Apa dampaknya bagi udara?",
-    options: ["Udara bersih", "Udara kotor", "Udara wangi"],
+    question: "A factory emits black smoke. What is the impact on the air?",
+    options: ["Clean air", "Polluted air", "Fragrant air"],
     correct: 1,
   },
   {
     id: 2,
-    question: "Limbah pabrik sebaiknya dibuang ke mana?",
-    options: ["Sungai", "Tempat khusus", "Tanah kosong"],
+    question: "Where should factory waste be disposed of?",
+    options: ["River", "Designated facility", "Empty land"],
     correct: 1,
   },
   {
     id: 3,
-    question: "Suara mesin pabrik yang keras dapat menyebabkan?",
-    options: ["Kebisingan", "Ketenangan", "Musik"],
+    question: "Loud factory machinery noise can cause?",
+    options: ["Noise pollution", "Peace", "Music"],
     correct: 0,
   },
   {
     id: 4,
-    question: "Cara terbaik mengurangi polusi pabrik adalah?",
-    options: ["Tambah mesin", "Filter asap", "Buat lebih besar"],
+    question: "What is the best way to reduce factory pollution?",
+    options: ["Add more machines", "Install smoke filters", "Make it bigger"],
     correct: 1,
   },
 ]
@@ -225,7 +225,7 @@ export default function RedQuestions({ navigation }) {
             <View style={styles.questionCard}>
               <View style={styles.questionHeader}>
                 <Text style={styles.questionEmoji}>🏭</Text>
-                <Text style={styles.questionTopic}>Dampak Industri</Text>
+                <Text style={styles.questionTopic}>Industrial Impact</Text>
                 <Text style={styles.questionNumber}>{currentQuestionIndex + 1}/4</Text>
               </View>
               <Text style={styles.questionText}>{currentQuestion.question}</Text>

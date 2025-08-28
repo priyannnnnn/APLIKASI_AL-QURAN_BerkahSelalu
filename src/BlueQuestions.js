@@ -1,8 +1,10 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, Animated } from "react-native"
+import { useState, useRef, useEffect } from "react"
+import { View, Text, TouchableOpacity, StyleSheet, ImageBackground, Animated, Alert } from "react-native"
 import Icon from "react-native-vector-icons/MaterialIcons"
+import auth from "@react-native-firebase/auth"
+import database from "@react-native-firebase/database"
 
 const blueQuestions = [
   {
@@ -13,8 +15,8 @@ const blueQuestions = [
   },
   {
     id: 2,
-    question: "Bentuk ini bulat, namanya?",
-    options: ["Kotak", "Lingkaran", "Segitiga"],
+    question: "This shape is round, what is it called?",
+    options: ["Square", "Circle", "Triangle"],
     correct: 1,
   },
   {
@@ -25,7 +27,7 @@ const blueQuestions = [
   },
   {
     id: 4,
-    question: "Berapa sisi segitiga?",
+    question: "How many sides does a triangle have?",
     options: ["2", "3", "4"],
     correct: 1,
   },
@@ -37,9 +39,115 @@ export default function BlueQuestions({ navigation }) {
   const [showResult, setShowResult] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [score, setScore] = useState(0)
+  const [user, setUser] = useState(null)
+  const [saving, setSaving] = useState(false)
   const buttonAnimations = useRef([new Animated.Value(1), new Animated.Value(1), new Animated.Value(1)]).current
 
   const currentQuestion = blueQuestions[currentQuestionIndex]
+
+  useEffect(() => {
+    const currentUser = auth().currentUser
+    if (currentUser) {
+      setUser(currentUser)
+    } else {
+      Alert.alert("Error", "Please login first")
+      navigation.goBack()
+    }
+  }, [])
+
+  const saveScoreToFirebase = async (finalScore) => {
+    if (!user) {
+      console.log("[ERROR] No user found for saving score")
+      return false
+    }
+
+    setSaving(true)
+    console.log("[DEBUG] Starting to save score for user:", user.uid)
+    console.log("[DEBUG] Final blue score:", finalScore)
+
+    try {
+      const timestamp = Date.now()
+      const userRef = database().ref(`users/${user.uid}`)
+
+      // First, get current user data to calculate totals
+      const userSnapshot = await userRef.once('value')
+      const userData = userSnapshot.val() || {}
+      
+      console.log("[DEBUG] Current user data:", userData)
+
+      // Get current scores
+      const currentScores = userData.scores || {}
+      const currentRedScore = currentScores.red?.score || 0
+      const currentYellowScore = currentScores.yellow?.score || 0
+      const currentBlueScore = currentScores.blue?.score || 0
+      const currentGreenScore = currentScores.green?.score || 0
+
+      // Calculate new total score
+      const newTotalScore = currentRedScore + currentYellowScore + finalScore + currentGreenScore
+
+      console.log("[DEBUG] Score calculation:")
+      console.log("- Current red:", currentRedScore)
+      console.log("- Current yellow:", currentYellowScore)
+      console.log("- New blue score:", finalScore)
+      console.log("- Current green:", currentGreenScore)
+      console.log("- New total:", newTotalScore)
+
+      // Prepare the update data
+      const updateData = {
+        [`scores/blue`]: {
+          score: finalScore,
+          timestamp: timestamp,
+          questionsAnswered: blueQuestions.length,
+          lastPlayed: new Date().toISOString(),
+        },
+        totalScore: newTotalScore,
+        redScore: currentRedScore,
+        yellowScore: currentYellowScore,
+        blueScore: finalScore, // For easier access in leaderboard
+        greenScore: currentGreenScore,
+        name: user.displayName || user.email || 'Anonymous',
+        lastUpdated: timestamp,
+      }
+
+      // Save to users node
+      await userRef.update(updateData)
+      console.log("[DEBUG] User data updated successfully")
+
+      // Save to leaderboard node for easy leaderboard access
+      const leaderboardData = {
+        name: user.displayName || user.email || 'Anonymous',
+        totalScore: newTotalScore,
+        redScore: currentRedScore,
+        yellowScore: currentYellowScore,
+        blueScore: finalScore,
+        greenScore: currentGreenScore,
+        lastUpdated: timestamp,
+      }
+
+      await database().ref(`leaderboard/${user.uid}`).set(leaderboardData)
+      console.log("[DEBUG] Leaderboard updated successfully")
+
+      setSaving(false)
+      return true
+
+    } catch (error) {
+      console.error("[ERROR] Error saving score:", error)
+      console.error("[ERROR] Error code:", error.code)
+      console.error("[ERROR] Error message:", error.message)
+      
+      setSaving(false)
+      
+      // Show user-friendly error message
+      Alert.alert(
+        "Save Error", 
+        "Failed to save your score. Please try again or check your internet connection.",
+        [
+          { text: "OK" }
+        ]
+      )
+      return false
+    }
+  }
 
   const handleAnswerSelect = (answerIndex) => {
     setSelectedAnswer(answerIndex)
@@ -70,13 +178,37 @@ export default function BlueQuestions({ navigation }) {
       setScore((prev) => prev + 10)
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
       if (currentQuestionIndex < blueQuestions.length - 1) {
         setCurrentQuestionIndex((prev) => prev + 1)
         setSelectedAnswer(null)
         setShowResult(false)
       } else {
-        navigation.goBack()
+        // Quiz completed
+        const finalScore = correct ? score + 10 : score
+        console.log("[DEBUG] Quiz completed with final score:", finalScore)
+        
+        // Save score to Firebase
+        const saveSuccess = await saveScoreToFirebase(finalScore)
+        
+        if (saveSuccess) {
+          Alert.alert(
+            "Quiz Completed!", 
+            `Your Blue Card Score: ${finalScore} points\n\nScore saved successfully!`, 
+            [
+              { text: "OK", onPress: () => navigation.goBack() },
+            ]
+          )
+        } else {
+          Alert.alert(
+            "Quiz Completed!", 
+            `Your Blue Card Score: ${finalScore} points\n\nNote: Score could not be saved. Please check your internet connection.`, 
+            [
+              { text: "Retry Save", onPress: () => saveScoreToFirebase(finalScore) },
+              { text: "Continue", onPress: () => navigation.goBack() },
+            ]
+          )
+        }
       }
     }, 2000)
   }
@@ -93,7 +225,7 @@ export default function BlueQuestions({ navigation }) {
             <View style={styles.questionCard}>
               <View style={styles.questionHeader}>
                 <Text style={styles.questionEmoji}>🧮</Text>
-                <Text style={styles.questionTopic}>Matematika</Text>
+                <Text style={styles.questionTopic}>Mathematics</Text>
                 <Text style={styles.questionNumber}>{currentQuestionIndex + 1}/4</Text>
               </View>
               <Text style={styles.questionText}>{currentQuestion.question}</Text>
@@ -133,6 +265,9 @@ export default function BlueQuestions({ navigation }) {
             <Icon name={isCorrect ? "check-circle" : "cancel"} size={80} color={isCorrect ? "#4CAF50" : "#F44336"} />
             <Text style={styles.resultText}>{isCorrect ? "Correct!" : "Wrong Answer"}</Text>
             <Text style={styles.scoreText}>Score: {score}</Text>
+            {saving && (
+              <Text style={styles.savingText}>Saving score...</Text>
+            )}
           </View>
         )}
       </View>
@@ -256,5 +391,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "#7F8C8D",
     fontWeight: "600",
+  },
+  savingText: {
+    fontSize: 16,
+    color: "#3498DB",
+    marginTop: 10,
+    fontStyle: "italic",
   },
 })
